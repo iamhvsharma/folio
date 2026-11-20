@@ -15,7 +15,7 @@ export const GET = route(async (req: Request) => {
   try {
     results = await searchOpenLibrary(q.toLowerCase());
   } catch {
-    throw new HttpError(502, "Open Library is not responding. Try again in a moment.");
+    throw new HttpError(502, "The book catalogs aren't responding. Try again in a moment.");
   }
 
   // Mark books already on one of the reader's shelves.

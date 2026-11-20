@@ -3,18 +3,12 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, LoaderCircle, Plus, Search, SearchX, X } from "lucide-react";
-import { toast } from "sonner";
-import { Cover } from "@/components/cover";
-import { Menu } from "@/components/ui";
+import { ChevronRight, LoaderCircle, PenLine, ScanBarcode, Search, SearchX, X } from "lucide-react";
 import { api } from "@/lib/client";
-import { SHELF_LABEL } from "@/lib/shelf";
-import type { Shelf } from "@/db/schema";
-import type { SearchBook } from "@/lib/openlibrary";
-
-type Result = SearchBook & { userBookId: string | null; shelf: Shelf | null };
-
-const DOT: Record<Shelf, string> = { want: "bg-muted-foreground/50", reading: "bg-primary", finished: "bg-success" };
+import { READING_LISTS } from "@/lib/reading-lists";
+import { ManualAddSheet } from "./manual-sheet";
+import { ResultRow, type Result } from "./result-row";
+import { ScanSheet } from "./scan-sheet";
 
 export function Discover() {
   const router = useRouter();
@@ -23,6 +17,8 @@ export function Discover() {
   const [results, setResults] = useState<Result[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // ⌘K / Ctrl+K focuses search.
@@ -65,28 +61,6 @@ export function Discover() {
     };
   }, [q, router]);
 
-  async function add(r: Result, shelf: Shelf) {
-    try {
-      const { id } = await api<{ id: string }>("/api/library", "POST", {
-        olKey: r.olKey,
-        title: r.title,
-        authors: r.authors,
-        coverUrl: r.coverUrl,
-        pageCount: r.pageCount,
-        publishedYear: r.publishedYear,
-        status: shelf,
-      });
-      setResults((rs) => rs?.map((x) => (x.olKey === r.olKey ? { ...x, userBookId: id, shelf } : x)) ?? rs);
-      toast.success(`Added to ${SHELF_LABEL[shelf]}`, {
-        description: r.title,
-        action: { label: "Open", onClick: () => router.push(`/books/${id}`) },
-      });
-      router.refresh();
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
-  }
-
   const term = q.trim();
 
   return (
@@ -114,11 +88,22 @@ export function Discover() {
         </div>
       </div>
 
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => setScanOpen(true)}>
+          <ScanBarcode className="h-3.5 w-3.5" />
+          Scan barcode
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setManualOpen(true)}>
+          <PenLine className="h-3.5 w-3.5" />
+          Add it by hand
+        </button>
+      </div>
+
       {loading && (
         <div className="mt-5" aria-busy="true">
           <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
             <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-            Searching Open Library…
+            Searching the catalogs…
           </p>
           <div className="mt-2 divide-y divide-border">
             {[0.5, 0.66, 0.4, 0.55].map((w, i) => (
@@ -151,6 +136,10 @@ export function Discover() {
           </span>
           <h3 className="mt-4 font-serif text-[22px] tracking-tight">No books match “{term}”</h3>
           <p className="mt-2 max-w-xs text-muted-foreground">Check the spelling, try the author&apos;s last name, or paste the 13-digit ISBN from the back cover.</p>
+          <button type="button" className="btn btn-secondary btn-sm mt-5" onClick={() => setManualOpen(true)}>
+            <PenLine className="h-3.5 w-3.5" />
+            Add it by hand
+          </button>
         </div>
       )}
 
@@ -159,55 +148,7 @@ export function Discover() {
           <p className="mt-5 text-[13px] text-muted-foreground tabular">Top results for “{term}”</p>
           <ul className="mt-2 divide-y divide-border">
             {results.map((r) => (
-              <li key={r.olKey} className="flex items-center gap-4 py-4">
-                <Cover title={r.title} authors={r.authors} coverUrl={r.coverUrl} className="w-12" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-[18px] leading-tight">{r.title}</p>
-                  <p className="mt-0.5 truncate text-[13px] text-muted-foreground tabular">
-                    {[r.authors, r.publishedYear, r.pageCount && `${r.pageCount} pages`].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                {r.shelf && r.userBookId ? (
-                  <Link href={`/books/${r.userBookId}`} className={`badge shrink-0 ${r.shelf === "finished" ? "badge-finished" : r.shelf === "reading" ? "badge-reading" : "badge-want"}`}>
-                    <Check className="h-3 w-3" />
-                    {SHELF_LABEL[r.shelf]}
-                  </Link>
-                ) : (
-                  <div className="inline-flex shrink-0 rounded-md shadow-sm">
-                    <button type="button" className="btn btn-outline btn-sm rounded-r-none" onClick={() => add(r, "want")}>
-                      <Plus className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Want to read</span>
-                      <span className="sm:hidden">Add</span>
-                    </button>
-                    <Menu
-                      label={`Choose a shelf for ${r.title}`}
-                      buttonClassName="btn btn-outline btn-sm rounded-l-none border-l-0 px-2"
-                      button={<ChevronDown className="h-3.5 w-3.5" />}
-                    >
-                      {(close) => (
-                        <>
-                          <div className="label px-2 py-1.5">Add to shelf</div>
-                          {(["want", "reading", "finished"] as const).map((s) => (
-                            <button
-                              key={s}
-                              type="button"
-                              role="menuitem"
-                              className="menu-item"
-                              onClick={() => {
-                                close();
-                                add(r, s);
-                              }}
-                            >
-                              <span className={`h-2 w-2 rounded-full ${DOT[s]}`} />
-                              {SHELF_LABEL[s]}
-                            </button>
-                          ))}
-                        </>
-                      )}
-                    </Menu>
-                  </div>
-                )}
-              </li>
+              <ResultRow key={r.olKey} r={r} />
             ))}
           </ul>
         </>
@@ -223,8 +164,32 @@ export function Discover() {
               </button>
             ))}
           </div>
+
+          <h2 className="mt-10 font-serif text-[21px] tracking-tight">Reading lists</h2>
+          <p className="mt-0.5 text-[13.5px] text-muted-foreground">Hand-picked starting points.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {READING_LISTS.map((l) => (
+              <Link key={l.slug} href={`/discover/lists/${l.slug}`} className="card group flex items-center gap-4 p-4 transition-colors hover:bg-secondary/40">
+                <span className="flex h-16 shrink-0 items-end gap-[3px]" aria-hidden="true">
+                  {[85, 100, 70].map((h, i) => (
+                    <span key={i} className="w-3.5 rounded-[2px]" style={{ height: `${h}%`, background: `hsl(${l.hue + i * 14} 34% ${38 - i * 5}%)` }} />
+                  ))}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-serif text-[17px] leading-tight">{l.title}</span>
+                  <span className="mt-0.5 block text-[12.5px] text-muted-foreground">
+                    {l.books.length} books · {l.blurb}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </div>
         </div>
       )}
+
+      {scanOpen && <ScanSheet open onClose={() => setScanOpen(false)} />}
+      {manualOpen && <ManualAddSheet open onClose={() => setManualOpen(false)} initialTitle={results?.length === 0 ? term : ""} />}
     </>
   );
 }

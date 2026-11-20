@@ -3,23 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, ChevronDown, Minus, Pencil, Play, Plus, Quote, Trash2 } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Minus, Pencil, Play, Plus, Quote, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { FinishMoment } from "@/components/finish-moment";
 import { Menu, Sheet, Stars } from "@/components/ui";
+import { celebrate } from "@/lib/celebrate";
+import { track } from "@/lib/analytics";
 import { api } from "@/lib/client";
+import type { ProgressResult } from "@/lib/progress";
 import { SHELF_LABEL } from "@/lib/shelf";
-import type { NoteKind, Shelf } from "@/db/schema";
+import type { BookFormat, NoteKind, Shelf } from "@/db/schema";
 
 const DOT: Record<Shelf, string> = { want: "bg-muted-foreground/50", reading: "bg-primary", finished: "bg-success" };
 
 export function StatusMenu({ id, status, title }: { id: string; status: Shelf; title: string }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
+  const [finished, setFinished] = useState<{ progress: ProgressResult | null } | null>(null);
 
   async function move(next: Shelf) {
     try {
-      await api(`/api/library/${id}`, "PATCH", { status: next });
-      toast.success(`Moved to ${SHELF_LABEL[next]}`);
+      const res = await api<{ progress: ProgressResult | null }>(`/api/library/${id}`, "PATCH", { status: next });
+      if (next === "finished") track("book_finished");
+      if (next === "finished") setFinished({ progress: res.progress });
+      else toast.success(`Moved to ${SHELF_LABEL[next]}`);
       router.refresh();
     } catch (e) {
       toast.error((e as Error).message);
@@ -105,6 +112,7 @@ export function StatusMenu({ id, status, title }: { id: string; status: Shelf; t
           </button>
         </div>
       </Sheet>
+      <FinishMoment userBookId={id} open={!!finished} progress={finished?.progress} onClose={() => setFinished(null)} />
     </>
   );
 }
@@ -135,22 +143,32 @@ export function RatingPicker({ id, rating }: { id: string; rating: number | null
   );
 }
 
+const COPY: Record<BookFormat, { lead: string; of: (t: number | null) => string; left: (n: number) => string; log: string }> = {
+  paper: { lead: "Page", of: (t) => (t ? `of ${t}` : ""), left: (n) => `${n} page${n === 1 ? "" : "s"} left`, log: "Page you're on now" },
+  ebook: { lead: "At", of: () => "%", left: (n) => `${n}% to go`, log: "Percent read so far" },
+  audio: { lead: "Listened", of: (t) => (t ? `of ${t} min` : "min"), left: (n) => `${n} min left`, log: "Minutes listened so far" },
+};
+
 export function ProgressCard({
   id,
   status,
   currentPage,
-  pageCount,
+  total: pageCount,
+  format,
   openLog,
 }: {
   id: string;
   status: Shelf;
   currentPage: number;
-  pageCount: number | null;
+  total: number | null;
+  format: BookFormat;
   openLog: boolean;
 }) {
+  const copy = COPY[format];
   const router = useRouter();
   const [page, setPage] = useState(currentPage);
   const [logOpen, setLogOpen] = useState(openLog);
+  const [finished, setFinished] = useState<{ progress: ProgressResult | null } | null>(null);
   const [prevPage, setPrevPage] = useState(currentPage);
   if (currentPage !== prevPage) {
     setPrevPage(currentPage);
@@ -168,9 +186,19 @@ export function ProgressCard({
       await api(`/api/library/${id}`, "PATCH", { currentPage: clamped });
       router.refresh();
       if (pageCount && clamped >= pageCount && status !== "finished") {
-        toast("That's the last page!", {
+        toast(format === "paper" ? "That's the last page!" : "That's the end!", {
           description: "Mark the book as finished?",
-          action: { label: "Finished", onClick: () => api(`/api/library/${id}`, "PATCH", { status: "finished" }).then(() => router.refresh()) },
+          action: {
+            label: "Finished",
+            onClick: () =>
+              api<{ progress: ProgressResult | null }>(`/api/library/${id}`, "PATCH", { status: "finished" })
+                .then((res) => {
+                  track("book_finished");
+                  setFinished({ progress: res.progress });
+                  router.refresh();
+                })
+                .catch((e: Error) => toast.error(e.message)),
+          },
         });
       }
     } catch (e) {
@@ -183,9 +211,9 @@ export function ProgressCard({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-2 text-[15px]">
-          Page
+          {copy.lead}
           <label className="sr-only" htmlFor="page-input">
-            Current page
+            {copy.log}
           </label>
           <span className="relative inline-flex items-center">
             <input
@@ -202,13 +230,9 @@ export function ProgressCard({
             />
             <Pencil className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
           </span>
-          {pageCount && (
-            <>
-              of <span className="tabular">{pageCount}</span>
-            </>
-          )}
+          <span className="tabular">{copy.of(pageCount)}</span>
         </div>
-        {pct !== null && <p className="font-serif text-[30px] leading-none tabular">{pct}%</p>}
+        {pct !== null && format !== "ebook" && <p className="font-serif text-[30px] leading-none tabular">{pct}%</p>}
       </div>
       <input
         className="slider mt-4"
@@ -216,7 +240,7 @@ export function ProgressCard({
         min={0}
         max={max}
         value={page}
-        aria-label="Current page"
+        aria-label={copy.log}
         style={{ "--p": `${(page / max) * 100}%` } as React.CSSProperties}
         onChange={(e) => setPage(Number(e.target.value))}
         onPointerUp={(e) => save(Number((e.target as HTMLInputElement).value))}
@@ -224,7 +248,7 @@ export function ProgressCard({
       />
       {pageCount && (
         <div className="mt-1 flex justify-end text-[12px] text-muted-foreground tabular">
-          {pageCount - page > 0 ? `${pageCount - page} pages left` : "All done"}
+          {pageCount - page > 0 ? copy.left(pageCount - page) : "All done"}
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
@@ -249,7 +273,9 @@ export function ProgressCard({
         userBookId={id}
         currentPage={currentPage}
         pageCount={pageCount}
+        label={copy.log}
       />
+      <FinishMoment userBookId={id} open={!!finished} progress={finished?.progress} onClose={() => setFinished(null)} />
     </>
   );
 }
@@ -260,12 +286,14 @@ function LogSheet({
   userBookId,
   currentPage,
   pageCount,
+  label,
 }: {
   open: boolean;
   onClose: () => void;
   userBookId: string;
   currentPage: number;
   pageCount: number | null;
+  label: string;
 }) {
   const router = useRouter();
   const [page, setPage] = useState(currentPage);
@@ -277,6 +305,7 @@ function LogSheet({
     setBusy(true);
     try {
       const r = await api<{ streak: number; firstToday: boolean }>("/api/sessions", "POST", { userBookId, minutes, endPage: page });
+      track("session_saved", { minutes, source: "log" });
       toast.success(r.firstToday ? `Logged. ${r.streak}-day streak 🔥` : "Progress logged");
       onClose();
       router.refresh();
@@ -295,10 +324,11 @@ function LogSheet({
           Where did you get to?
         </h3>
         <label className="mt-4 block text-[13px] text-muted-foreground" htmlFor="log-page">
-          Page you&apos;re on now{pageCount ? ` (of ${pageCount})` : ""}
+          {label}
+          {pageCount ? ` (of ${pageCount})` : ""}
         </label>
         <div className="mt-1.5 flex items-center gap-2">
-          <button type="button" className="btn btn-outline btn-icon" aria-label="One page back" onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          <button type="button" className="btn btn-outline btn-icon" aria-label="One less" onClick={() => setPage((p) => Math.max(0, p - 1))}>
             <Minus className="h-4 w-4" />
           </button>
           <input
@@ -312,7 +342,7 @@ function LogSheet({
             onChange={(e) => setPage(Number(e.target.value))}
             required
           />
-          <button type="button" className="btn btn-outline btn-icon" aria-label="One page forward" onClick={() => setPage((p) => (pageCount ? Math.min(pageCount, p + 1) : p + 1))}>
+          <button type="button" className="btn btn-outline btn-icon" aria-label="One more" onClick={() => setPage((p) => (pageCount ? Math.min(pageCount, p + 1) : p + 1))}>
             <Plus className="h-4 w-4" />
           </button>
         </div>
@@ -351,10 +381,11 @@ export function NotesPanel({ userBookId, currentPage, notes }: { userBookId: str
     e.preventDefault();
     setBusy(true);
     try {
-      await api("/api/notes", "POST", { userBookId, kind, body: text, page: page === "" ? null : Number(page) });
+      const res = await api<{ progress: ProgressResult | null }>("/api/notes", "POST", { userBookId, kind, body: text, page: page === "" ? null : Number(page) });
       setText("");
       setOpen(false);
       toast.success(kind === "quote" ? "Quote saved" : "Note saved");
+      celebrate(res.progress);
       router.refresh();
     } catch (err) {
       toast.error((err as Error).message);
@@ -403,7 +434,7 @@ export function NotesPanel({ userBookId, currentPage, notes }: { userBookId: str
                   <span className="tabular">{n.page != null ? `p. ${n.page}` : ""}</span>
                   <span>{n.date}</span>
                 </figcaption>
-                <DeleteNote onDelete={() => remove(n.id)} />
+                <NoteActions id={n.id} onDelete={() => remove(n.id)} />
               </figure>
             ) : (
               <div key={n.id} className="group relative rounded-xl border border-dashed border-input bg-background p-4">
@@ -413,7 +444,7 @@ export function NotesPanel({ userBookId, currentPage, notes }: { userBookId: str
                   {n.page != null ? `p. ${n.page} · ` : ""}
                   {n.date}
                 </p>
-                <DeleteNote onDelete={() => remove(n.id)} />
+                <NoteActions id={n.id} onDelete={() => remove(n.id)} />
               </div>
             ),
           )}
@@ -459,15 +490,41 @@ export function NotesPanel({ userBookId, currentPage, notes }: { userBookId: str
   );
 }
 
-function DeleteNote({ onDelete }: { onDelete: () => void }) {
+function NoteActions({ id, onDelete }: { id: string; onDelete: () => void }) {
+  const [busy, setBusy] = useState(false);
+
+  async function shareCard() {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/notes/${id}/card`);
+      if (!res.ok) throw new Error("Couldn't make the card");
+      const file = new File([await res.blob()], "folio-quote.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] }).catch(() => {});
+      } else {
+        const url = URL.createObjectURL(file);
+        const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
+        a.click();
+        URL.revokeObjectURL(url);
+        toast.success("Quote card downloaded");
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const cls =
+    "grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-secondary focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-60 md:opacity-0";
   return (
-    <button
-      type="button"
-      onClick={onDelete}
-      aria-label="Delete"
-      className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-secondary hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-60"
-    >
-      <Trash2 className="h-3.5 w-3.5" />
-    </button>
+    <div className="absolute right-2 top-2 flex gap-0.5">
+      <button type="button" onClick={shareCard} disabled={busy} aria-label="Share as image" title="Share as image" className={`${cls} hover:text-foreground`}>
+        {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+      </button>
+      <button type="button" onClick={onDelete} aria-label="Delete" title="Delete" className={`${cls} hover:text-destructive`}>
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </div>
   );
 }

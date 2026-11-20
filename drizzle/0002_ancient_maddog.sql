@@ -1,0 +1,1 @@
+ALTER TABLE "reading_sessions" ADD COLUMN "format" "book_format" DEFAULT 'paper' NOT NULL;

@@ -154,7 +154,7 @@
   .bar { @apply h-1.5 w-full overflow-hidden rounded-full bg-muted; }
   .bar > span { @apply block h-full rounded-full bg-primary transition-[width] duration-500; }
   .chip { @apply inline-flex h-9 items-center justify-center rounded-full border border-input bg-card px-4 text-sm font-medium hover:bg-secondary transition-colors; }
-  .chip[aria-pressed="true"] { @apply border-primary bg-primary/10 text-primary; }
+  .chip[aria-pressed="true"], .chip[aria-checked="true"] { @apply border-primary bg-primary/10 text-primary; }
   .tabs { @apply inline-flex items-center gap-1 rounded-lg bg-muted p-1; }
   .tab { @apply inline-flex items-center gap-1.5 rounded-md px-3 h-8 text-[13px] font-medium text-muted-foreground whitespace-nowrap hover:text-foreground; }
   .tab[aria-selected="true"] { @apply bg-card text-foreground shadow-sm; }
@@ -210,3 +210,19 @@ dialog.sheet::backdrop { background: hsl(var(--foreground) / .25); backdrop-filt
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .rise, .dot-live { animation: none; } .ring-fill { transition: none; } }
+
+/* Accent colors (A15): override the primary/ring hue; light first, then dark. */
+:root[data-accent="ocean"] { --primary: 204 68% 38%; --ring: 204 68% 38%; }
+:root[data-accent="forest"] { --primary: 152 45% 32%; --ring: 152 45% 32%; }
+:root[data-accent="plum"] { --primary: 284 35% 42%; --ring: 284 35% 42%; }
+:root[data-accent="rose"] { --primary: 345 54% 49%; --ring: 345 54% 49%; }
+:root[data-accent="gold"] { --primary: 37 79% 38%; --ring: 37 79% 38%; }
+:root[data-accent="indigo"] { --primary: 233 50% 50%; --ring: 233 50% 50%; }
+:root[data-accent="ink"] { --primary: 28 14% 21%; --ring: 28 14% 21%; }
+:root.dark[data-accent="ocean"] { --primary: 204 72% 62%; --ring: 204 72% 62%; }
+:root.dark[data-accent="forest"] { --primary: 150 42% 54%; --ring: 150 42% 54%; }
+:root.dark[data-accent="plum"] { --primary: 284 42% 70%; --ring: 284 42% 70%; }
+:root.dark[data-accent="rose"] { --primary: 345 72% 68%; --ring: 345 72% 68%; }
+:root.dark[data-accent="gold"] { --primary: 40 80% 58%; --ring: 40 80% 58%; }
+:root.dark[data-accent="indigo"] { --primary: 233 75% 74%; --ring: 233 75% 74%; }
+:root.dark[data-accent="ink"] { --primary: 38 22% 86%; --ring: 38 22% 86%; }

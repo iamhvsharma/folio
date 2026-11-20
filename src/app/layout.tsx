@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Newsreader } from "next/font/google";
 import { Toaster } from "sonner";
 import { InlineScript } from "@/components/inline-script";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { TimeZoneSync } from "@/components/theme";
 import "./globals.css";
 
@@ -16,6 +17,8 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: { default: "Folio — read more, every day", template: "%s · Folio" },
   description: "A calm reading tracker: daily goals, streaks, focus sessions and a finish-date for every book.",
+  applicationName: "Folio",
+  appleWebApp: { capable: true, title: "Folio", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -26,7 +29,7 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme (light / dark / system) before first paint.
-const themeScript = `try{var t=localStorage.getItem("folio-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("folio-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var a=localStorage.getItem("folio-accent");if(a)document.documentElement.dataset.accent=a}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {children}
         <TimeZoneSync />
+        <ServiceWorkerRegister />
         <Toaster
           position="bottom-center"
           toastOptions={{

@@ -8,6 +8,41 @@
       "when": 1795182028861,
       "tag": "0000_orange_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795185010205,
+      "tag": "0001_quiet_taskmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795185908217,
+      "tag": "0002_ancient_maddog",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795186324658,
+      "tag": "0003_supreme_thanos",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795192373230,
+      "tag": "0004_gamify_social",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795193478993,
+      "tag": "0005_invites_feedback",
+      "breakpoints": true
     }
   ]
 }

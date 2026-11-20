@@ -24,7 +24,7 @@ async function Session({ params }: Pick<PageProps<"/session/[id]">, "params">) {
   const b = detail.item;
   return (
     <SessionTimer
-      book={{ id: b.id, title: b.title, authors: b.authors, coverUrl: b.coverUrl, currentPage: b.currentPage, pageCount: b.pageCount }}
+      book={{ id: b.id, title: b.title, authors: b.authors, coverUrl: b.coverUrl, currentPage: b.currentPage, pageCount: b.progressTotal, format: b.format }}
       todayMinutes={o.todayMinutes}
       dailyGoal={o.goals.daily}
     />

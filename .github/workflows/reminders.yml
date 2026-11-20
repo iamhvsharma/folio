@@ -1,0 +1,40 @@
+# Triggers Folio's reminder job (/api/cron/reminders) on a schedule, because Vercel Hobby
+# only allows once-a-day crons. Alternative to cron-job.org; see docs/07-LAUNCH-FREE-TIER.md.
+#
+# Setup: repo → Settings → Secrets and variables → Actions → add
+#   APP_URL      e.g. https://folio.yourdomain.com   (no trailing slash)
+#   CRON_SECRET  the same value as CRON_SECRET in Vercel
+#
+# Budget: every run bills at least 1 minute. On a PRIVATE repo the Free plan includes 2,000
+# Linux minutes/month: */30 ≈ 1,440 min/month (*/15 would be ≈ 2,880 and run out). Public repos
+# are free, but GitHub disables schedules there after 60 days with no repo activity.
+# GitHub may delay scheduled runs at busy times (especially on the hour), hence the odd minutes.
+# Schedules only run from the default branch.
+name: Reading reminders
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/cron/reminders
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::warning::Set the APP_URL and CRON_SECRET repo secrets to enable reminders."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/cron/reminders"
