@@ -1,0 +1,1244 @@
+<title>Folio Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
+<style>
+/* Layout: a design-review canvas. Each screen sits in a framed app window on a slightly darker "desk" (--canvas).
+   Tokens are shadcn-style HSL channels, identical to design/tokens.css. Paper + ink, ember accent, sage secondary. */
+:root {
+  --background: 40 33% 97%;
+  --foreground: 25 22% 11%;
+  --card: 42 45% 99.5%;
+  --card-foreground: 25 22% 11%;
+  --popover: 42 45% 99.5%;
+  --popover-foreground: 25 22% 11%;
+  --primary: 16 68% 45%;
+  --primary-foreground: 40 60% 98%;
+  --secondary: 36 26% 92%;
+  --secondary-foreground: 25 20% 16%;
+  --muted: 38 24% 93%;
+  --muted-foreground: 28 10% 40%;
+  --accent: 150 20% 90%;
+  --accent-foreground: 155 28% 22%;
+  --destructive: 2 64% 48%;
+  --destructive-foreground: 40 60% 98%;
+  --border: 34 22% 87%;
+  --input: 34 20% 83%;
+  --ring: 16 68% 45%;
+  --streak: 22 90% 52%;
+  --success: 152 40% 34%;
+  --radius: 0.75rem;
+  --canvas: 36 20% 91%;
+  --shadow-color: 25 30% 20%;
+  --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 4px 16px -6px hsl(var(--shadow-color) / 0.10);
+  --shadow-cover: 0 1px 1px hsl(var(--shadow-color) / 0.18), 0 10px 24px -8px hsl(var(--shadow-color) / 0.35);
+  --shadow-pop: 0 12px 40px -12px hsl(var(--shadow-color) / 0.30);
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: 30 10% 7%; --foreground: 38 25% 90%; --card: 30 9% 10%; --card-foreground: 38 25% 90%;
+    --popover: 30 9% 11%; --popover-foreground: 38 25% 90%; --primary: 18 76% 58%; --primary-foreground: 24 30% 8%;
+    --secondary: 30 8% 15%; --secondary-foreground: 38 20% 88%; --muted: 30 8% 14%; --muted-foreground: 34 10% 62%;
+    --accent: 152 14% 18%; --accent-foreground: 150 26% 80%; --destructive: 2 62% 58%; --destructive-foreground: 24 30% 8%;
+    --border: 30 8% 19%; --input: 30 8% 23%; --ring: 18 76% 58%; --streak: 26 95% 60%; --success: 150 40% 52%;
+    --canvas: 30 8% 4%; --shadow-color: 0 0% 0%;
+    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.4), 0 4px 16px -6px hsl(var(--shadow-color) / 0.5);
+    --shadow-cover: 0 1px 1px hsl(var(--shadow-color) / 0.5), 0 10px 24px -8px hsl(var(--shadow-color) / 0.7);
+    --shadow-pop: 0 12px 40px -12px hsl(var(--shadow-color) / 0.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: 30 10% 7%; --foreground: 38 25% 90%; --card: 30 9% 10%; --card-foreground: 38 25% 90%;
+  --popover: 30 9% 11%; --popover-foreground: 38 25% 90%; --primary: 18 76% 58%; --primary-foreground: 24 30% 8%;
+  --secondary: 30 8% 15%; --secondary-foreground: 38 20% 88%; --muted: 30 8% 14%; --muted-foreground: 34 10% 62%;
+  --accent: 152 14% 18%; --accent-foreground: 150 26% 80%; --destructive: 2 62% 58%; --destructive-foreground: 24 30% 8%;
+  --border: 30 8% 19%; --input: 30 8% 23%; --ring: 18 76% 58%; --streak: 26 95% 60%; --success: 150 40% 52%;
+  --canvas: 30 8% 4%; --shadow-color: 0 0% 0%;
+  --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.4), 0 4px 16px -6px hsl(var(--shadow-color) / 0.5);
+  --shadow-cover: 0 1px 1px hsl(var(--shadow-color) / 0.5), 0 10px 24px -8px hsl(var(--shadow-color) / 0.7);
+  --shadow-pop: 0 12px 40px -12px hsl(var(--shadow-color) / 0.7);
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body {
+  background: hsl(var(--canvas)); color: hsl(var(--foreground));
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; font-feature-settings: "ss01";
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: hsl(var(--canvas)); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; }
+.font-serif { font-family: var(--font-serif); font-optical-sizing: auto; }
+.tabular { font-variant-numeric: tabular-nums; }
+.ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ic.filled { fill: currentColor; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+/* Book cover: typographic fallback face, real Open Library image layered on top */
+.cover { position: relative; aspect-ratio: 2 / 3; max-width: 100%; border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: var(--shadow-cover); container-type: inline-size; flex-shrink: 0; background: hsl(var(--h, 20) 30% 30%); }
+.cover-face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 12cqw 10cqw 10cqw 14cqw;
+  background: linear-gradient(90deg, hsl(0 0% 0% / .22) 0, hsl(0 0% 0% / .06) 5%, transparent 9%), linear-gradient(160deg, hsl(var(--h) 34% 36%), hsl(var(--h) 38% 22%)); color: hsl(var(--h) 40% 92%); }
+.cover-face b { font-family: var(--font-serif); font-weight: 500; font-size: 13cqw; line-height: 1.08; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cover-face i { font-style: normal; font-size: 7.5cqw; letter-spacing: .08em; text-transform: uppercase; opacity: .78; }
+.cover-face::after { content: ""; position: absolute; left: 14cqw; right: 10cqw; top: 50%; height: 1px; background: currentColor; opacity: .25; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px hsl(0 0% 0% / .08); border-radius: inherit; pointer-events: none; }
+
+/* Frames */
+.frame { background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 0 hsl(var(--shadow-color) / .04), 0 30px 60px -30px hsl(var(--shadow-color) / .28); }
+.frame-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+.frame-bar span { width: 9px; height: 9px; border-radius: 99px; background: hsl(var(--border)); }
+.frame-bar em { margin-left: 10px; font-style: normal; font-size: 11.5px; color: hsl(var(--muted-foreground)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone { width: 375px; max-width: 100%; border-radius: 36px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); overflow: hidden; box-shadow: 0 30px 60px -30px hsl(var(--shadow-color) / .35); }
+
+/* Ring */
+.ring-track { stroke: hsl(var(--muted)); }
+.ring-fill { stroke: hsl(var(--primary)); transition: stroke-dashoffset .6s ease; }
+
+/* Heatmap */
+.heat { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px; }
+.heat i { border-radius: 3px; background: hsl(var(--muted)); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .04); }
+.heat i[data-l="1"] { background: hsl(var(--primary) / .22); }
+.heat i[data-l="2"] { background: hsl(var(--primary) / .45); }
+.heat i[data-l="3"] { background: hsl(var(--primary) / .72); }
+.heat i[data-l="4"] { background: hsl(var(--primary)); }
+.heat i[data-today] { outline: 1.5px solid hsl(var(--foreground)); outline-offset: 1px; }
+.heat i[data-empty] { visibility: hidden; }
+
+/* Range slider (maps to shadcn Slider) */
+input[type="range"].slider { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; cursor: pointer; }
+input[type="range"].slider::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, hsl(var(--primary)) var(--p, 50%), hsl(var(--muted)) var(--p, 50%)); }
+input[type="range"].slider::-moz-range-track { height: 6px; border-radius: 99px; background: hsl(var(--muted)); }
+input[type="range"].slider::-moz-range-progress { height: 6px; border-radius: 99px; background: hsl(var(--primary)); }
+input[type="range"].slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 99px; background: hsl(var(--card)); border: 2px solid hsl(var(--primary)); box-shadow: var(--shadow-card); }
+input[type="range"].slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; background: hsl(var(--card)); border: 2px solid hsl(var(--primary)); }
+
+.dot-live { width: 7px; height: 7px; border-radius: 99px; background: hsl(var(--primary)); box-shadow: 0 0 0 0 hsl(var(--primary) / .5); animation: live 2s ease-out infinite; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 hsl(var(--primary) / .45); } 80%, 100% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); } }
+.flame-glow { background: radial-gradient(circle at 50% 60%, hsl(var(--streak) / .28), transparent 65%); }
+.hatch { background-image: repeating-linear-gradient(135deg, hsl(var(--primary) / .55) 0 3px, hsl(var(--primary) / .25) 3px 6px); }
+.scroll-x { overflow-x: auto; scrollbar-width: thin; }
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.spec th { text-align: left; font-weight: 500; color: hsl(var(--muted-foreground)); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid hsl(var(--border)); white-space: nowrap; }
+table.spec td { padding: 9px 12px; border-bottom: 1px solid hsl(var(--border)); vertical-align: middle; }
+table.spec code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+.swatch { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: middle; box-shadow: inset 0 0 0 1px hsl(0 0% 50% / .3); margin-right: 8px; }
+</style>
+
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  const c = (n) => `hsl(var(--${n}) / <alpha-value>)`;
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        background: c('background'), foreground: c('foreground'), canvas: c('canvas'),
+        card: { DEFAULT: c('card'), foreground: c('card-foreground') },
+        popover: { DEFAULT: c('popover'), foreground: c('popover-foreground') },
+        primary: { DEFAULT: c('primary'), foreground: c('primary-foreground') },
+        secondary: { DEFAULT: c('secondary'), foreground: c('secondary-foreground') },
+        muted: { DEFAULT: c('muted'), foreground: c('muted-foreground') },
+        accent: { DEFAULT: c('accent'), foreground: c('accent-foreground') },
+        destructive: { DEFAULT: c('destructive'), foreground: c('destructive-foreground') },
+        border: c('border'), input: c('input'), ring: c('ring'), streak: c('streak'), success: c('success'),
+      },
+      fontFamily: { serif: ['Newsreader', 'Georgia', 'serif'], sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      borderRadius: { xl: 'calc(var(--radius) + 4px)', lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      boxShadow: { card: 'var(--shadow-card)', cover: 'var(--shadow-cover)', pop: 'var(--shadow-pop)' },
+    } }
+  };
+</script>
+<style type="text/tailwindcss">
+  @layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium h-9 px-4 transition-colors select-none disabled:opacity-50 disabled:pointer-events-none; }
+    .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/70 border border-border; }
+    .btn-outline { @apply border border-input bg-card hover:bg-secondary; }
+    .btn-ghost { @apply hover:bg-secondary text-foreground; }
+    .btn-lg { @apply h-11 px-6 text-[15px] rounded-lg; }
+    .btn-sm { @apply h-8 px-3 text-[13px]; }
+    .btn-icon { @apply h-9 w-9 px-0; }
+    .card { @apply rounded-xl border border-border bg-card text-card-foreground shadow-card; }
+    .label { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground; }
+    .navlink { @apply flex items-center gap-3 rounded-md px-3 py-2 text-[13.5px] text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors; }
+    .navlink.is-active { @apply bg-secondary text-foreground font-medium; }
+    .navlink.is-active .ic { @apply text-primary; }
+    .tabitem { @apply flex flex-col items-center gap-1 py-2 text-[10.5px] font-medium text-muted-foreground; }
+    .tabitem.is-active { @apply text-primary; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring; }
+    .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium; }
+    .badge-reading { @apply bg-primary/10 text-primary; }
+    .badge-want { @apply bg-secondary text-secondary-foreground border border-border; }
+    .badge-finished { @apply bg-accent text-accent-foreground; }
+    .bar { @apply h-1.5 w-full overflow-hidden rounded-full bg-muted; }
+    .bar > span { @apply block h-full rounded-full bg-primary; }
+    .chip { @apply inline-flex h-9 items-center justify-center rounded-full border border-input bg-card px-4 text-sm font-medium hover:bg-secondary transition-colors; }
+    .chip.is-on { @apply border-primary bg-primary/10 text-primary; }
+    .tabs { @apply inline-flex items-center gap-1 rounded-lg bg-muted p-1; }
+    .tab { @apply inline-flex items-center gap-1.5 rounded-md px-3 h-8 text-[13px] font-medium text-muted-foreground whitespace-nowrap; }
+    .tab.is-active { @apply bg-card text-foreground shadow-sm; }
+    .tab .count { @apply rounded-full bg-foreground/5 px-1.5 text-[11px] tabular-nums; }
+    .sec-num { @apply font-serif italic text-primary text-lg; }
+  }
+</style>
+
+<!-- Lucide icon sprite. Symbol ids = lucide-react names (i-flame -> <Flame />). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-search-x" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+  <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-book-plus" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M12 7v6"/><path d="M9 10h6"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+
+<!-- App shell partials (cloned into each frame by the script at the bottom). Sidebar shows at lg+, tab bar below lg. -->
+<template id="tpl-sidebar">
+  <div class="flex h-full flex-col gap-0.5 p-3">
+    <div class="flex items-center gap-2.5 px-2 pb-6 pt-2">
+      <span class="grid h-7 w-7 place-items-center rounded-md bg-primary text-primary-foreground font-serif italic text-[17px] leading-none">f</span>
+      <span class="font-serif text-[20px] font-medium tracking-tight">Folio</span>
+    </div>
+    <a class="navlink" data-nav="today" href="#today"><svg class="ic h-4 w-4"><use href="#i-sun"/></svg>Today</a>
+    <a class="navlink" data-nav="library" href="#library"><svg class="ic h-4 w-4"><use href="#i-library"/></svg>Library</a>
+    <a class="navlink" data-nav="discover" href="#discover"><svg class="ic h-4 w-4"><use href="#i-search"/></svg>Discover</a>
+    <a class="navlink" data-nav="stats" href="#stats"><svg class="ic h-4 w-4"><use href="#i-chart-column"/></svg>Stats</a>
+    <a class="navlink" data-nav="prefs" href="#handoff"><svg class="ic h-4 w-4"><use href="#i-settings"/></svg>Settings</a>
+    <div class="mt-auto rounded-lg border border-border bg-card p-3">
+      <div class="flex items-center gap-2 text-[13px] font-medium"><svg class="ic filled h-4 w-4 text-streak"><use href="#i-flame"/></svg><span class="tabular">12-day streak</span></div>
+      <p class="mt-1 text-[12px] text-muted-foreground">12 min left to keep it going.</p>
+      <div class="bar mt-2.5"><span style="width:60%"></span></div>
+    </div>
+    <div class="mt-2 flex items-center gap-2.5 rounded-md px-2 py-2">
+      <span class="grid h-7 w-7 place-items-center rounded-full bg-accent text-accent-foreground text-[11px] font-semibold">MR</span>
+      <span class="min-w-0 flex-1 truncate text-[13px]">Maya Reyes</span>
+      <svg class="ic h-4 w-4 text-muted-foreground"><use href="#i-ellipsis"/></svg>
+    </div>
+  </div>
+</template>
+<template id="tpl-tabbar">
+  <div class="grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+    <a class="tabitem" data-nav="today" href="#today"><svg class="ic h-5 w-5"><use href="#i-sun"/></svg>Today</a>
+    <a class="tabitem" data-nav="library" href="#library"><svg class="ic h-5 w-5"><use href="#i-library"/></svg>Library</a>
+    <a class="tabitem" data-nav="discover" href="#discover"><svg class="ic h-5 w-5"><use href="#i-search"/></svg>Discover</a>
+    <a class="tabitem" data-nav="stats" href="#stats"><svg class="ic h-5 w-5"><use href="#i-chart-column"/></svg>Stats</a>
+    <a class="tabitem" data-nav="prefs" href="#handoff"><svg class="ic h-5 w-5"><use href="#i-settings"/></svg>Settings</a>
+  </div>
+</template>
+
+<!-- ============ PAGE HEADER ============ -->
+<header class="gutter pt-10 pb-8 md:pt-14">
+  <div class="mx-auto max-w-[1240px]">
+    <p class="label">Product design · High fidelity · v1 · Nov 20, 2026</p>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-6">
+      <div class="min-w-0 max-w-2xl">
+        <h1 class="font-serif text-[44px] leading-[1.02] tracking-tight md:text-[64px]">Folio <span class="italic text-primary">reads with you.</span></h1>
+        <p class="mt-4 text-[15px] leading-relaxed text-muted-foreground">Every screen of the Folio web app, ready to build 1:1 in Next.js, Tailwind and shadcn/ui. Desktop frames use the real breakpoints, so resize the window to see the tab-bar layout. Tokens and handoff notes are at the bottom.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-[12px]">
+        <span class="badge badge-want">Next.js App Router</span><span class="badge badge-want">Tailwind 3.4</span><span class="badge badge-want">shadcn/ui</span><span class="badge badge-want">lucide-react</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ STICKY SCREEN NAV ============ -->
+<nav class="gutter sticky z-40 border-y border-border bg-canvas/90 backdrop-blur" style="top: env(safe-area-inset-top, 0px)" aria-label="Screens">
+  <div class="mx-auto flex max-w-[1240px] items-center gap-3">
+    <div class="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2">
+      <a class="tab" href="#today">Today</a><a class="tab" href="#library">Library</a><a class="tab" href="#discover">Discover</a><a class="tab" href="#book">Book detail</a><a class="tab" href="#session">Session</a><a class="tab" href="#stats">Stats</a><a class="tab" href="#onboarding">Onboarding</a><a class="tab" href="#mobile">Mobile</a><a class="tab" href="#components">Components</a><a class="tab" href="#handoff">Tokens &amp; handoff</a>
+    </div>
+    <button id="themeToggle" class="btn btn-outline btn-sm shrink-0" type="button" aria-label="Toggle dark mode"><svg class="ic h-4 w-4"><use href="#i-moon"/></svg><span class="hidden sm:inline">Theme</span></button>
+  </div>
+</nav>
+
+<div class="gutter pb-24">
+<div class="mx-auto flex max-w-[1240px] flex-col gap-20 pt-12">
+
+<!-- ================= 1. TODAY ================= -->
+<section id="today" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">1</span><h2 class="font-serif text-[28px] tracking-tight">Today</h2><p class="text-muted-foreground">The home screen. One job: get the reader into a session.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/today</em></div>
+    <div class="flex">
+      <aside data-shell="sidebar" data-active="today" class="hidden w-60 shrink-0 border-r border-border bg-background lg:block"></aside>
+      <main class="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-[13px] text-muted-foreground">Thursday, November 20</p>
+            <h1 class="mt-1 font-serif text-[30px] leading-tight tracking-tight md:text-[36px]">Good evening, Maya</h1>
+          </div>
+        </div>
+
+        <div class="mt-7 grid gap-4 xl:grid-cols-3">
+          <!-- Daily goal hero -->
+          <div class="card relative overflow-hidden p-5 md:p-6 xl:col-span-2">
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <div class="relative h-[132px] w-[132px] shrink-0">
+                <svg viewBox="0 0 132 132" class="h-full w-full -rotate-90" role="img" aria-label="18 of 30 minutes read today">
+                  <circle cx="66" cy="66" r="56" fill="none" stroke-width="10" class="ring-track"/>
+                  <circle cx="66" cy="66" r="56" fill="none" stroke-width="10" stroke-linecap="round" class="ring-fill" stroke-dasharray="351.86" stroke-dashoffset="140.74"/>
+                </svg>
+                <div class="absolute inset-0 grid place-items-center text-center">
+                  <div><div class="font-serif text-[38px] leading-none tabular">18</div><div class="mt-1 text-[12px] text-muted-foreground">of 30 min</div></div>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="label">Today's goal</p>
+                <p class="mt-1.5 font-serif text-[24px] leading-snug tracking-tight">12 minutes to go.</p>
+                <p class="mt-1 text-muted-foreground">Pick up <span class="text-foreground">Middlemarch</span> at page 712. That's about 6 pages.</p>
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                  <button class="btn btn-primary btn-lg w-full sm:w-auto"><svg class="ic filled h-4 w-4"><use href="#i-play"/></svg>Start reading session</button>
+                  <button class="btn btn-ghost">Log pages instead</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Streak -->
+          <div class="card flame-glow p-5 md:p-6">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="label">Streak</p>
+                <p class="mt-1.5 flex items-baseline gap-2"><span class="font-serif text-[40px] leading-none tabular">12</span><span class="text-muted-foreground">days</span></p>
+              </div>
+              <span class="grid h-11 w-11 place-items-center rounded-full bg-streak/15 text-streak"><svg class="ic filled h-6 w-6"><use href="#i-flame"/></svg></span>
+            </div>
+            <p class="mt-2 text-[13px] text-muted-foreground">Hit today's goal to make it 13. Your best is 34.</p>
+            <ol class="mt-5 grid grid-cols-7 gap-1 text-center" aria-label="This week">
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">M</span><span class="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground"><svg class="ic h-3.5 w-3.5"><use href="#i-check"/></svg></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">T</span><span class="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground"><svg class="ic h-3.5 w-3.5"><use href="#i-check"/></svg></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">W</span><span class="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground"><svg class="ic h-3.5 w-3.5"><use href="#i-check"/></svg></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] font-semibold text-foreground">T</span><span class="h-7 w-7 rounded-full p-[3px]" style="background: conic-gradient(hsl(var(--primary)) 60%, hsl(var(--muted)) 0)"><span class="block h-full w-full rounded-full bg-card"></span></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">F</span><span class="h-7 w-7 rounded-full border border-dashed border-input"></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">S</span><span class="h-7 w-7 rounded-full border border-dashed border-input"></span></li>
+              <li class="flex flex-col items-center gap-1.5"><span class="text-[11px] text-muted-foreground">S</span><span class="h-7 w-7 rounded-full border border-dashed border-input"></span></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 xl:grid-cols-3">
+          <!-- Currently reading -->
+          <div class="xl:col-span-2">
+            <div class="mb-3 mt-4 flex items-center justify-between">
+              <h2 class="font-serif text-[21px] tracking-tight">Currently reading</h2>
+              <a href="#library" class="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">Library <svg class="ic h-3.5 w-3.5"><use href="#i-chevron-right"/></svg></a>
+            </div>
+            <div class="card divide-y divide-border">
+              <a href="#book" class="group flex items-center gap-4 p-4 hover:bg-secondary/40 md:gap-5">
+                <div class="cover w-14 md:w-16" data-book="middlemarch"></div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-serif text-[18px] leading-tight">Middlemarch</p>
+                  <p class="truncate text-[13px] text-muted-foreground">George Eliot</p>
+                  <div class="mt-3 flex items-center gap-3"><div class="bar"><span style="width:81%"></span></div><span class="shrink-0 text-[12px] font-medium tabular">81%</span></div>
+                  <p class="mt-1.5 text-[12px] text-muted-foreground tabular">Page 712 of 880 · 168 pages left</p>
+                </div>
+                <span class="btn btn-secondary btn-icon hidden shrink-0 rounded-full sm:inline-flex" aria-label="Start session"><svg class="ic filled h-3.5 w-3.5"><use href="#i-play"/></svg></span>
+              </a>
+              <a href="#book" class="group flex items-center gap-4 p-4 hover:bg-secondary/40 md:gap-5">
+                <div class="cover w-14 md:w-16" data-book="sweetgrass"></div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-serif text-[18px] leading-tight">Braiding Sweetgrass</p>
+                  <p class="truncate text-[13px] text-muted-foreground">Robin Wall Kimmerer</p>
+                  <div class="mt-3 flex items-center gap-3"><div class="bar"><span style="width:74%"></span></div><span class="shrink-0 text-[12px] font-medium tabular">74%</span></div>
+                  <p class="mt-1.5 text-[12px] text-muted-foreground tabular">Page 301 of 408 · 107 pages left</p>
+                </div>
+                <span class="btn btn-secondary btn-icon hidden shrink-0 rounded-full sm:inline-flex" aria-label="Start session"><svg class="ic filled h-3.5 w-3.5"><use href="#i-play"/></svg></span>
+              </a>
+              <a href="#book" class="group flex items-center gap-4 p-4 hover:bg-secondary/40 md:gap-5">
+                <div class="cover w-14 md:w-16" data-book="tomorrow"></div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-serif text-[18px] leading-tight">Tomorrow, and Tomorrow, and Tomorrow</p>
+                  <p class="truncate text-[13px] text-muted-foreground">Gabrielle Zevin</p>
+                  <div class="mt-3 flex items-center gap-3"><div class="bar"><span style="width:34%"></span></div><span class="shrink-0 text-[12px] font-medium tabular">34%</span></div>
+                  <p class="mt-1.5 text-[12px] text-muted-foreground tabular">Page 142 of 416 · 274 pages left</p>
+                </div>
+                <span class="btn btn-secondary btn-icon hidden shrink-0 rounded-full sm:inline-flex" aria-label="Start session"><svg class="ic filled h-3.5 w-3.5"><use href="#i-play"/></svg></span>
+              </a>
+            </div>
+          </div>
+          <!-- Yearly goal -->
+          <div>
+            <div class="mb-3 mt-4 flex items-center justify-between"><h2 class="font-serif text-[21px] tracking-tight">2026 goal</h2></div>
+            <div class="card p-5">
+              <p class="flex items-baseline gap-2"><span class="font-serif text-[40px] leading-none tabular">21</span><span class="text-muted-foreground">of 24 books</span></p>
+              <!-- 24 spines, one per book in the goal -->
+              <div class="mt-4 flex h-12 items-end gap-[3px]" aria-hidden="true" id="spines"></div>
+              <div class="mt-4 flex items-center justify-between text-[13px]">
+                <span class="badge text-success" style="background: hsl(var(--success) / .12)"><svg class="ic h-3 w-3"><use href="#i-trending-up"/></svg>On pace</span>
+                <span class="text-muted-foreground tabular">3 to go · 41 days left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav data-shell="tabbar" data-active="today" class="lg:hidden"></nav>
+  </div>
+</section>
+
+<!-- ================= 2. LIBRARY ================= -->
+<section id="library" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">2</span><h2 class="font-serif text-[28px] tracking-tight">Library</h2><p class="text-muted-foreground">Three shelves, grid or list. Shown: Finished, grid view, sort menu open.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/library?shelf=finished</em></div>
+    <div class="flex">
+      <aside data-shell="sidebar" data-active="library" class="hidden w-60 shrink-0 border-r border-border bg-background lg:block"></aside>
+      <main class="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 class="font-serif text-[30px] tracking-tight md:text-[36px]">Library</h1>
+          <a href="#discover" class="btn btn-primary"><svg class="ic h-4 w-4"><use href="#i-plus"/></svg>Add book</a>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div class="no-scrollbar max-w-full overflow-x-auto"><div class="tabs" role="tablist">
+            <button class="tab" role="tab">Reading <span class="count">3</span></button>
+            <button class="tab" role="tab">Want to read <span class="count">18</span></button>
+            <button class="tab is-active" role="tab" aria-selected="true">Finished <span class="count">21</span></button>
+          </div></div>
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <button class="btn btn-outline btn-sm"><svg class="ic h-3.5 w-3.5 text-muted-foreground"><use href="#i-arrow-up-down"/></svg>Date finished<svg class="ic h-3.5 w-3.5 text-muted-foreground"><use href="#i-chevron-down"/></svg></button>
+              <div class="absolute right-0 top-10 z-10 w-52 rounded-lg border border-border bg-popover p-1 text-[13px] shadow-pop" role="menu">
+                <div class="px-2 py-1.5 label">Sort by</div>
+                <div class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-secondary">Recently updated</div>
+                <div class="flex items-center justify-between rounded-md bg-secondary px-2 py-1.5 font-medium">Date finished <svg class="ic h-3.5 w-3.5 text-primary"><use href="#i-check"/></svg></div>
+                <div class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-secondary">Your rating</div>
+                <div class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-secondary">Title</div>
+                <div class="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-secondary">Author</div>
+              </div>
+            </div>
+            <div class="flex rounded-md border border-input bg-card p-0.5" role="group" aria-label="View">
+              <button class="grid h-7 w-8 place-items-center rounded-[5px] bg-secondary" aria-pressed="true" aria-label="Grid view"><svg class="ic h-4 w-4"><use href="#i-layout-grid"/></svg></button>
+              <button class="grid h-7 w-8 place-items-center rounded-[5px] text-muted-foreground" aria-pressed="false" aria-label="List view"><svg class="ic h-4 w-4"><use href="#i-list"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5" id="finishedGrid"></div>
+      </main>
+    </div>
+    <nav data-shell="tabbar" data-active="library" class="lg:hidden"></nav>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p class="label mb-2">List view · Reading shelf</p>
+      <div class="frame p-4 md:p-5">
+        <div class="divide-y divide-border">
+          <div class="flex items-center gap-4 py-3">
+            <div class="cover w-10" data-book="middlemarch"></div>
+            <div class="min-w-0 flex-1"><p class="truncate font-medium">Middlemarch</p><p class="truncate text-[12.5px] text-muted-foreground">George Eliot</p></div>
+            <div class="hidden w-36 sm:block"><div class="bar"><span style="width:81%"></span></div><p class="mt-1 text-right text-[11.5px] text-muted-foreground tabular">712 / 880</p></div>
+            <span class="badge badge-reading">81%</span>
+          </div>
+          <div class="flex items-center gap-4 py-3">
+            <div class="cover w-10" data-book="sweetgrass"></div>
+            <div class="min-w-0 flex-1"><p class="truncate font-medium">Braiding Sweetgrass</p><p class="truncate text-[12.5px] text-muted-foreground">Robin Wall Kimmerer</p></div>
+            <div class="hidden w-36 sm:block"><div class="bar"><span style="width:74%"></span></div><p class="mt-1 text-right text-[11.5px] text-muted-foreground tabular">301 / 408</p></div>
+            <span class="badge badge-reading">74%</span>
+          </div>
+          <div class="flex items-center gap-4 py-3">
+            <div class="cover w-10" data-book="tomorrow"></div>
+            <div class="min-w-0 flex-1"><p class="truncate font-medium">Tomorrow, and Tomorrow, and Tomorrow</p><p class="truncate text-[12.5px] text-muted-foreground">Gabrielle Zevin</p></div>
+            <div class="hidden w-36 sm:block"><div class="bar"><span style="width:34%"></span></div><p class="mt-1 text-right text-[11.5px] text-muted-foreground tabular">142 / 416</p></div>
+            <span class="badge badge-reading">34%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="label mb-2">Empty state · Want to read shelf</p>
+      <div class="frame grid place-items-center px-6 py-12 text-center">
+        <div class="max-w-xs">
+          <div class="mx-auto flex h-20 items-end justify-center gap-1.5" aria-hidden="true">
+            <span class="h-12 w-4 rounded-sm border border-dashed border-input"></span><span class="h-16 w-5 rounded-sm border border-dashed border-input"></span><span class="h-14 w-4 -rotate-6 rounded-sm border border-dashed border-primary/60 bg-primary/5"></span>
+          </div>
+          <h3 class="mt-5 font-serif text-[22px] tracking-tight">Nothing on this shelf yet</h3>
+          <p class="mt-2 text-muted-foreground">Save books you're curious about here, so you know what to pick up next.</p>
+          <a href="#discover" class="btn btn-primary mt-5"><svg class="ic h-4 w-4"><use href="#i-search"/></svg>Find a book</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. DISCOVER ================= -->
+<section id="discover" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">3</span><h2 class="font-serif text-[28px] tracking-tight">Discover &amp; add</h2><p class="text-muted-foreground">Search Open Library and shelve in one click. Shown: results with the shelf menu open.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/discover?q=ishiguro</em></div>
+    <div class="flex">
+      <aside data-shell="sidebar" data-active="discover" class="hidden w-60 shrink-0 border-r border-border bg-background lg:block"></aside>
+      <main class="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9">
+        <h1 class="font-serif text-[30px] tracking-tight md:text-[36px]">Find your next book</h1>
+        <p class="mt-1 text-muted-foreground">Search by title, author or ISBN.</p>
+        <div class="relative mt-6">
+          <svg class="ic pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"><use href="#i-search"/></svg>
+          <input id="discoverQuery" class="input h-14 rounded-xl pl-12 pr-24 text-[16px] shadow-card" value="ishiguro" aria-label="Search books">
+          <div class="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
+            <kbd class="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground sm:inline">⌘K</kbd>
+            <button class="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-secondary" aria-label="Clear search"><svg class="ic h-4 w-4"><use href="#i-x"/></svg></button>
+          </div>
+        </div>
+        <p class="mt-5 text-[13px] text-muted-foreground tabular">Top results for “ishiguro” · 132 editions</p>
+        <ul class="mt-2 divide-y divide-border">
+          <li class="flex items-center gap-4 py-4">
+            <div class="cover w-12" data-book="klara"></div>
+            <div class="min-w-0 flex-1"><p class="font-serif text-[18px] leading-tight">Klara and the Sun</p><p class="mt-0.5 text-[13px] text-muted-foreground tabular">Kazuo Ishiguro · 2021 · 303 pages</p></div>
+            <span class="badge badge-finished"><svg class="ic h-3 w-3"><use href="#i-check"/></svg>Finished</span>
+          </li>
+          <li class="relative flex items-center gap-4 py-4">
+            <div class="cover w-12" data-book="neverlet"></div>
+            <div class="min-w-0 flex-1"><p class="font-serif text-[18px] leading-tight">Never Let Me Go</p><p class="mt-0.5 text-[13px] text-muted-foreground tabular">Kazuo Ishiguro · 2005 · 288 pages</p></div>
+            <div class="relative shrink-0">
+              <div class="inline-flex rounded-md shadow-sm">
+                <button class="btn btn-primary btn-sm rounded-r-none"><svg class="ic h-3.5 w-3.5"><use href="#i-plus"/></svg><span class="hidden sm:inline">Want to read</span><span class="sm:hidden">Add</span></button>
+                <button class="btn btn-primary btn-sm rounded-l-none border-l border-primary-foreground/25 px-2" aria-label="Choose shelf" aria-expanded="true"><svg class="ic h-3.5 w-3.5"><use href="#i-chevron-down"/></svg></button>
+              </div>
+              <div class="absolute right-0 top-10 z-10 w-56 rounded-lg border border-border bg-popover p-1 text-[13px] shadow-pop" role="menu">
+                <div class="px-2 py-1.5 label">Add to shelf</div>
+                <div class="flex items-center gap-2.5 rounded-md bg-secondary px-2 py-2"><span class="h-2 w-2 rounded-full bg-muted-foreground/50"></span>Want to read</div>
+                <div class="flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-secondary"><span class="h-2 w-2 rounded-full bg-primary"></span>Reading now</div>
+                <div class="flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-secondary"><span class="h-2 w-2 rounded-full bg-success"></span>Finished</div>
+              </div>
+            </div>
+          </li>
+          <li class="flex items-center gap-4 py-4">
+            <div class="cover w-12" data-book="remains"></div>
+            <div class="min-w-0 flex-1"><p class="font-serif text-[18px] leading-tight">The Remains of the Day</p><p class="mt-0.5 text-[13px] text-muted-foreground tabular">Kazuo Ishiguro · 1989 · 245 pages</p></div>
+            <span class="badge badge-finished"><svg class="ic h-3 w-3"><use href="#i-check"/></svg>Finished</span>
+          </li>
+          <li class="flex items-center gap-4 py-4">
+            <div class="cover w-12" data-book="buried"></div>
+            <div class="min-w-0 flex-1"><p class="font-serif text-[18px] leading-tight">The Buried Giant</p><p class="mt-0.5 text-[13px] text-muted-foreground tabular">Kazuo Ishiguro · 2015 · 317 pages</p></div>
+            <div class="inline-flex shrink-0 rounded-md"><button class="btn btn-outline btn-sm rounded-r-none"><svg class="ic h-3.5 w-3.5"><use href="#i-plus"/></svg><span class="hidden sm:inline">Want to read</span><span class="sm:hidden">Add</span></button><button class="btn btn-outline btn-sm rounded-l-none border-l-0 px-2" aria-label="Choose shelf"><svg class="ic h-3.5 w-3.5"><use href="#i-chevron-down"/></svg></button></div>
+          </li>
+          <li class="flex items-center gap-4 py-4">
+            <div class="cover w-12" data-book="artist"></div>
+            <div class="min-w-0 flex-1"><p class="font-serif text-[18px] leading-tight">An Artist of the Floating World</p><p class="mt-0.5 text-[13px] text-muted-foreground tabular">Kazuo Ishiguro · 1986 · 206 pages</p></div>
+            <div class="inline-flex shrink-0 rounded-md"><button class="btn btn-outline btn-sm rounded-r-none"><svg class="ic h-3.5 w-3.5"><use href="#i-plus"/></svg><span class="hidden sm:inline">Want to read</span><span class="sm:hidden">Add</span></button><button class="btn btn-outline btn-sm rounded-l-none border-l-0 px-2" aria-label="Choose shelf"><svg class="ic h-3.5 w-3.5"><use href="#i-chevron-down"/></svg></button></div>
+          </li>
+        </ul>
+      </main>
+    </div>
+    <nav data-shell="tabbar" data-active="discover" class="lg:hidden"></nav>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p class="label mb-2">Loading · skeleton rows (show after 150 ms)</p>
+      <div class="frame p-5" aria-busy="true">
+        <p class="flex items-center gap-2 text-[13px] text-muted-foreground"><svg class="ic h-3.5 w-3.5 animate-spin"><use href="#i-loader-circle"/></svg>Searching Open Library…</p>
+        <div class="mt-2 divide-y divide-border">
+          <div class="flex items-center gap-4 py-4 animate-pulse"><div class="h-[72px] w-12 rounded-[3px] bg-muted"></div><div class="flex-1 space-y-2"><div class="h-4 w-1/2 rounded bg-muted"></div><div class="h-3 w-1/3 rounded bg-muted"></div></div><div class="h-8 w-24 rounded-md bg-muted"></div></div>
+          <div class="flex items-center gap-4 py-4 animate-pulse"><div class="h-[72px] w-12 rounded-[3px] bg-muted"></div><div class="flex-1 space-y-2"><div class="h-4 w-2/3 rounded bg-muted"></div><div class="h-3 w-1/4 rounded bg-muted"></div></div><div class="h-8 w-24 rounded-md bg-muted"></div></div>
+          <div class="flex items-center gap-4 py-4 animate-pulse"><div class="h-[72px] w-12 rounded-[3px] bg-muted"></div><div class="flex-1 space-y-2"><div class="h-4 w-2/5 rounded bg-muted"></div><div class="h-3 w-1/3 rounded bg-muted"></div></div><div class="h-8 w-24 rounded-md bg-muted"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="label mb-2">No results</p>
+      <div class="frame grid place-items-center px-6 py-12 text-center">
+        <div class="max-w-xs">
+          <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground"><svg class="ic h-6 w-6"><use href="#i-search-x"/></svg></span>
+          <h3 class="mt-4 font-serif text-[22px] tracking-tight">No books match “ishigruo”</h3>
+          <p class="mt-2 text-muted-foreground">Check the spelling, try the author's last name, or paste the 13-digit ISBN from the back cover.</p>
+          <div class="mt-5 flex flex-wrap justify-center gap-2"><button class="btn btn-secondary btn-sm">Search “ishiguro”</button><button class="btn btn-ghost btn-sm">Add it by hand</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. BOOK DETAIL ================= -->
+<section id="book" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">4</span><h2 class="font-serif text-[28px] tracking-tight">Book detail</h2><p class="text-muted-foreground">Progress, pace, sessions and notes for one book. The slider is live.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/books/middlemarch</em></div>
+    <div class="flex">
+      <aside data-shell="sidebar" data-active="library" class="hidden w-60 shrink-0 border-r border-border bg-background lg:block"></aside>
+      <main class="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9">
+        <nav class="flex items-center gap-1.5 text-[13px] text-muted-foreground" aria-label="Breadcrumb"><a href="#library" class="hover:text-foreground">Library</a><svg class="ic h-3 w-3"><use href="#i-chevron-right"/></svg><a href="#library" class="hover:text-foreground">Reading</a><svg class="ic h-3 w-3"><use href="#i-chevron-right"/></svg><span class="text-foreground">Middlemarch</span></nav>
+        <div class="mt-6 grid gap-8 md:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)] xl:gap-12">
+          <!-- Left column -->
+          <div class="flex flex-col gap-5">
+            <div class="flex items-end gap-5 md:block">
+              <div class="cover w-32 md:w-full" data-book="middlemarch"></div>
+              <div class="min-w-0 md:hidden"><h1 class="font-serif text-[28px] leading-tight tracking-tight">Middlemarch</h1><p class="text-muted-foreground">George Eliot</p></div>
+            </div>
+            <button class="btn btn-outline h-10 w-full justify-between"><span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-primary"></span>Reading now</span><svg class="ic h-4 w-4 text-muted-foreground"><use href="#i-chevron-down"/></svg></button>
+            <div>
+              <p class="label">Your rating</p>
+              <div class="mt-1.5 flex items-center gap-1 text-input" data-rating="0" data-size="h-5 w-5" data-interactive></div>
+              <p class="mt-1 text-[12px] text-muted-foreground">Rate it when you're done, or now.</p>
+            </div>
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-[13px] md:grid-cols-1">
+              <div><dt class="text-muted-foreground">Pages</dt><dd class="tabular">880</dd></div>
+              <div><dt class="text-muted-foreground">First published</dt><dd>1871</dd></div>
+              <div><dt class="text-muted-foreground">Edition</dt><dd>Penguin Classics, 2003</dd></div>
+              <div><dt class="text-muted-foreground">Started</dt><dd class="tabular">Oct 30, 2026</dd></div>
+            </dl>
+          </div>
+          <!-- Right column -->
+          <div class="min-w-0">
+            <div class="hidden md:block">
+              <h1 class="font-serif text-[40px] leading-[1.05] tracking-tight">Middlemarch</h1>
+              <p class="mt-1 text-[16px] text-muted-foreground">George Eliot</p>
+            </div>
+            <div class="card mt-0 p-5 md:mt-6 md:p-6">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <p class="flex flex-wrap items-baseline gap-2 text-[15px]">Page
+                  <label class="sr-only" for="pageInput">Current page</label>
+                  <span class="relative inline-flex items-center"><input id="pageInput" type="number" min="0" max="880" value="712" class="h-10 w-[84px] rounded-md border border-input bg-background pl-3 pr-7 font-serif text-[24px] tabular focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><svg class="ic pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground"><use href="#i-pencil"/></svg></span>
+                  of <span class="tabular">880</span></p>
+                <p class="text-right"><span id="pctOut" class="font-serif text-[30px] leading-none tabular">81%</span></p>
+              </div>
+              <input id="pageSlider" class="slider mt-4" type="range" min="0" max="880" value="712" aria-label="Current page" style="--p:81%">
+              <div class="mt-1 flex justify-between text-[12px] text-muted-foreground tabular"><span>Book VIII · Sunset and Sunrise</span><span id="leftOut">168 pages left</span></div>
+              <div class="mt-5 flex flex-wrap gap-2">
+                <a href="#session" class="btn btn-primary"><svg class="ic filled h-3.5 w-3.5"><use href="#i-play"/></svg>Start session</a>
+                <button class="btn btn-secondary"><svg class="ic h-4 w-4"><use href="#i-check"/></svg>Log progress</button>
+              </div>
+              <div class="mt-5 flex items-start gap-3 rounded-lg bg-accent px-4 py-3 text-accent-foreground">
+                <svg class="ic mt-0.5 h-4 w-4"><use href="#i-calendar"/></svg>
+                <p class="text-[13.5px]"><span class="font-medium">At your pace, you'll finish by Thu, Nov 27.</span> <span class="opacity-80">Based on about 24 pages a day over the last two weeks.</span></p>
+              </div>
+            </div>
+
+            <div class="mt-8 grid gap-8 xl:grid-cols-2">
+              <div class="min-w-0">
+                <div class="mb-3 flex items-center justify-between"><h2 class="font-serif text-[21px] tracking-tight">Sessions</h2><span class="text-[12.5px] text-muted-foreground tabular">9 sessions · 6 h 40 min</span></div>
+                <ul class="divide-y divide-border rounded-xl border border-border bg-card text-[13.5px]">
+                  <li class="flex items-center gap-3 px-4 py-3"><span class="w-24 shrink-0 text-muted-foreground">Wed, Nov 19</span><span class="flex-1 tabular">pp. 688–712</span><span class="tabular">48 min</span><span class="w-16 text-right text-muted-foreground tabular">+24 pp</span></li>
+                  <li class="flex items-center gap-3 px-4 py-3"><span class="w-24 shrink-0 text-muted-foreground">Tue, Nov 18</span><span class="flex-1 tabular">pp. 670–688</span><span class="tabular">35 min</span><span class="w-16 text-right text-muted-foreground tabular">+18 pp</span></li>
+                  <li class="flex items-center gap-3 px-4 py-3"><span class="w-24 shrink-0 text-muted-foreground">Mon, Nov 17</span><span class="flex-1 tabular">pp. 643–670</span><span class="tabular">52 min</span><span class="w-16 text-right text-muted-foreground tabular">+27 pp</span></li>
+                  <li class="flex items-center gap-3 px-4 py-3"><span class="w-24 shrink-0 text-muted-foreground">Sun, Nov 16</span><span class="flex-1 tabular">pp. 612–643</span><span class="tabular">1 h 1 min</span><span class="w-16 text-right text-muted-foreground tabular">+31 pp</span></li>
+                </ul>
+                <button class="btn btn-ghost btn-sm mt-2 text-muted-foreground">Show all 9 sessions</button>
+              </div>
+              <div class="min-w-0">
+                <div class="mb-3 flex items-center justify-between"><h2 class="font-serif text-[21px] tracking-tight">Notes &amp; quotes</h2><button class="btn btn-ghost btn-sm"><svg class="ic h-3.5 w-3.5"><use href="#i-plus"/></svg>Add</button></div>
+                <div class="flex flex-col gap-3">
+                  <figure class="rounded-xl border border-border bg-card p-4">
+                    <svg class="ic filled h-4 w-4 text-primary/70"><use href="#i-quote"/></svg>
+                    <blockquote class="mt-2 font-serif text-[17px] italic leading-snug">“What do we live for, if it is not to make life less difficult to each other?”</blockquote>
+                    <figcaption class="mt-3 flex items-center justify-between text-[12px] text-muted-foreground"><span class="tabular">p. 707 · Chapter 72</span><span>Yesterday</span></figcaption>
+                  </figure>
+                  <figure class="rounded-xl border border-border bg-card p-4">
+                    <svg class="ic filled h-4 w-4 text-primary/70"><use href="#i-quote"/></svg>
+                    <blockquote class="mt-2 font-serif text-[17px] italic leading-snug">“It is a narrow mind which cannot look at a subject from various points of view.”</blockquote>
+                    <figcaption class="mt-3 flex items-center justify-between text-[12px] text-muted-foreground"><span class="tabular">p. 69 · Chapter 7</span><span>Nov 1</span></figcaption>
+                  </figure>
+                  <div class="rounded-xl border border-dashed border-input bg-background p-4">
+                    <p class="label">Note</p>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed">Lydgate and Dorothea are both trying to do good in a town that won't let them. Compare their endings.</p>
+                    <p class="mt-2 text-[12px] text-muted-foreground tabular">p. 640 · Nov 15</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav data-shell="tabbar" data-active="library" class="lg:hidden"></nav>
+  </div>
+</section>
+
+<!-- ================= 5. READING SESSION ================= -->
+<section id="session" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">5</span><h2 class="font-serif text-[28px] tracking-tight">Reading session</h2><p class="text-muted-foreground">Focus mode hides the app shell. Three states: running, end-of-session sheet, streak celebration.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/session · full screen</em></div>
+    <div class="flex min-h-[560px] flex-col bg-background">
+      <div class="flex items-center justify-between gap-3 px-4 py-4 md:px-8">
+        <button class="btn btn-ghost btn-sm text-muted-foreground"><svg class="ic h-4 w-4"><use href="#i-x"/></svg>Exit</button>
+        <div class="flex min-w-0 items-center gap-3"><div class="cover w-7" data-book="middlemarch"></div><div class="min-w-0"><p class="truncate text-[13px] font-medium">Middlemarch</p><p class="truncate text-[11.5px] text-muted-foreground">George Eliot · from p. 712</p></div></div>
+        <span class="badge hidden sm:inline-flex" style="background: hsl(var(--success) / .12); color: hsl(var(--success))"><svg class="ic h-3 w-3"><use href="#i-circle-check"/></svg>Goal met</span>
+      </div>
+      <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 text-center">
+        <p class="flex items-center gap-2 text-[13px] text-muted-foreground"><span class="dot-live"></span>Reading · started 8:12 pm</p>
+        <p class="mt-3 font-serif text-[88px] font-normal leading-none tracking-[-0.03em] tabular sm:text-[132px] md:text-[168px]" aria-live="off">24:37</p>
+        <p class="mt-4 max-w-sm text-muted-foreground">You passed today's 30 minutes at the 12-minute mark. Everything from here is extra.</p>
+        <div class="mt-9 flex items-center gap-4">
+          <button class="grid h-14 w-14 place-items-center rounded-full border border-input bg-card shadow-card hover:bg-secondary" aria-label="Pause"><svg class="ic filled h-5 w-5"><use href="#i-pause"/></svg></button>
+          <button class="btn btn-primary btn-lg rounded-full px-7"><svg class="ic filled h-3.5 w-3.5"><use href="#i-square"/></svg>End session</button>
+        </div>
+        <p class="mt-6 text-[12px] text-muted-foreground"><kbd class="rounded border border-border bg-muted px-1.5 py-0.5">Space</kbd> pause · <kbd class="rounded border border-border bg-muted px-1.5 py-0.5">Esc</kbd> end</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p class="label mb-2">End session · Dialog (desktop) / Drawer (mobile)</p>
+      <div class="frame relative">
+        <div class="pointer-events-none select-none p-10 text-center font-serif text-[120px] leading-none text-foreground/10 blur-[2px] tabular" aria-hidden="true">24:37</div>
+        <div class="absolute inset-0 bg-foreground/20"></div>
+        <div class="absolute inset-x-3 bottom-3 top-3 grid place-items-center">
+          <div class="w-full max-w-sm rounded-2xl border border-border bg-popover p-6 shadow-pop" role="dialog" aria-labelledby="endTitle">
+            <p class="label">Session complete</p>
+            <h3 id="endTitle" class="mt-1 font-serif text-[24px] leading-tight tracking-tight">What page are you on now?</h3>
+            <div class="mt-4 flex items-center gap-2">
+              <button class="btn btn-outline btn-icon" aria-label="One page back"><svg class="ic h-4 w-4"><use href="#i-minus"/></svg></button>
+              <input id="endPage" class="input h-12 flex-1 text-center font-serif text-[26px] tabular" type="number" value="724" aria-label="Current page">
+              <button class="btn btn-outline btn-icon" aria-label="One page forward"><svg class="ic h-4 w-4"><use href="#i-plus"/></svg></button>
+            </div>
+            <dl class="mt-4 grid grid-cols-3 divide-x divide-border rounded-lg bg-muted py-3 text-center">
+              <div><dt class="text-[11.5px] text-muted-foreground">Minutes</dt><dd class="font-serif text-[22px] tabular">24</dd></div>
+              <div><dt class="text-[11.5px] text-muted-foreground">Pages</dt><dd class="font-serif text-[22px] tabular">12</dd></div>
+              <div><dt class="text-[11.5px] text-muted-foreground">Pages/hr</dt><dd class="font-serif text-[22px] tabular">30</dd></div>
+            </dl>
+            <div class="mt-5 flex flex-col gap-2">
+              <button class="btn btn-primary h-10">Save session</button>
+              <button class="btn btn-ghost h-9 text-muted-foreground">Discard session</button>
+            </div>
+          </div>
+        </div>
+        <div class="h-[420px]"></div>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="label mb-2">Celebration · after save, when the day's goal is first met</p>
+      <div class="frame flame-glow grid min-h-[480px] place-items-center px-6 py-10 text-center">
+        <div class="max-w-sm">
+          <div class="relative mx-auto h-28 w-28">
+            <svg viewBox="0 0 112 112" class="absolute inset-0 -rotate-90"><circle cx="56" cy="56" r="50" fill="none" stroke-width="6" class="ring-track"/><circle cx="56" cy="56" r="50" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="0" style="stroke: hsl(var(--streak))"/></svg>
+            <span class="absolute inset-0 grid place-items-center text-streak"><svg class="ic filled h-12 w-12"><use href="#i-flame"/></svg></span>
+          </div>
+          <p class="mt-6 font-serif text-[56px] leading-none tracking-tight tabular">13 days</p>
+          <p class="mt-3 font-serif text-[20px] italic">Your streak keeps growing.</p>
+          <p class="mt-2 text-muted-foreground">42 minutes today, 12 pages of Middlemarch. 156 pages left.</p>
+          <ol class="mx-auto mt-6 grid max-w-[260px] grid-cols-7 gap-1">
+            <li class="mx-auto h-6 w-6 rounded-full bg-primary"></li><li class="mx-auto h-6 w-6 rounded-full bg-primary"></li><li class="mx-auto h-6 w-6 rounded-full bg-primary"></li><li class="mx-auto grid h-6 w-6 place-items-center rounded-full bg-streak text-primary-foreground ring-4 ring-streak/20"><svg class="ic filled h-3 w-3"><use href="#i-flame"/></svg></li><li class="mx-auto h-6 w-6 rounded-full border border-dashed border-input"></li><li class="mx-auto h-6 w-6 rounded-full border border-dashed border-input"></li><li class="mx-auto h-6 w-6 rounded-full border border-dashed border-input"></li>
+          </ol>
+          <button class="btn btn-primary btn-lg mt-8">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. STATS ================= -->
+<section id="stats" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">6</span><h2 class="font-serif text-[28px] tracking-tight">Stats</h2><p class="text-muted-foreground">The year at a glance. Summary first, detail below.</p></div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/stats?year=2026</em></div>
+    <div class="flex">
+      <aside data-shell="sidebar" data-active="stats" class="hidden w-60 shrink-0 border-r border-border bg-background lg:block"></aside>
+      <main class="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 class="font-serif text-[30px] tracking-tight md:text-[36px]">Your reading in 2026</h1>
+          <button class="btn btn-outline btn-sm">2026<svg class="ic h-3.5 w-3.5 text-muted-foreground"><use href="#i-chevron-down"/></svg></button>
+        </div>
+        <div class="mt-7 grid gap-4 xl:grid-cols-3">
+          <div class="card p-5 md:p-6">
+            <p class="label">Yearly goal</p>
+            <p class="mt-2 flex items-baseline gap-2"><span class="font-serif text-[52px] leading-none tabular">21</span><span class="text-muted-foreground">of 24 books</span></p>
+            <div class="relative mt-5">
+              <div class="bar h-2.5"><span style="width:87.5%"></span></div>
+              <span class="absolute -top-1 h-[18px] w-[2px] rounded bg-foreground/60" style="left:88.8%" title="Where you'd be on an even pace"></span>
+            </div>
+            <div class="mt-2 flex justify-between text-[12px] text-muted-foreground tabular"><span>88%</span><span>Even pace today: 21.3</span></div>
+            <p class="mt-4 text-[13.5px]">Three more by Dec 31. One every two weeks gets you there.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3 xl:col-span-2">
+            <div class="bg-card p-5"><p class="label">Books finished</p><p class="mt-2 font-serif text-[32px] leading-none tabular">21</p><p class="mt-1.5 text-[12px] text-muted-foreground">+4 vs 2025</p></div>
+            <div class="bg-card p-5"><p class="label">Pages read</p><p class="mt-2 font-serif text-[32px] leading-none tabular">6,842</p><p class="mt-1.5 text-[12px] text-muted-foreground">21 a day</p></div>
+            <div class="bg-card p-5"><p class="label">Hours read</p><p class="mt-2 font-serif text-[32px] leading-none tabular">212</p><p class="mt-1.5 text-[12px] text-muted-foreground">39 min a day</p></div>
+            <div class="bg-card p-5"><p class="label">Average pace</p><p class="mt-2 flex items-baseline gap-1.5"><span class="font-serif text-[32px] leading-none tabular">32</span><span class="text-[13px] text-muted-foreground">pages/hr</span></p><p class="mt-1.5 text-[12px] text-muted-foreground">Fiction 38 · Nonfiction 24</p></div>
+            <div class="bg-card p-5"><p class="label">Current streak</p><p class="mt-2 flex items-baseline gap-1.5"><span class="font-serif text-[32px] leading-none tabular">12</span><span class="text-[13px] text-muted-foreground">days</span></p><p class="mt-1.5 flex items-center gap-1 text-[12px] text-streak"><svg class="ic filled h-3 w-3"><use href="#i-flame"/></svg>Active</p></div>
+            <div class="bg-card p-5"><p class="label">Longest streak</p><p class="mt-2 flex items-baseline gap-1.5"><span class="font-serif text-[32px] leading-none tabular">34</span><span class="text-[13px] text-muted-foreground">days</span></p><p class="mt-1.5 text-[12px] text-muted-foreground">Jul 2 – Aug 4</p></div>
+          </div>
+        </div>
+
+        <div class="card mt-4 p-5 md:p-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 class="font-serif text-[21px] tracking-tight">Reading days</h2><p class="text-[13px] text-muted-foreground tabular">Minutes read per day, last 26 weeks · 141 of 177 days</p></div>
+            <div class="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">Less
+              <span class="heat" style="grid-template-rows:12px;grid-auto-flow:column"><i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i></span>More</div>
+          </div>
+          <div class="scroll-x mt-5 pb-1">
+            <div class="flex w-max gap-2">
+              <div class="grid grid-rows-7 gap-[3px] pt-[18px] text-[10px] leading-[12px] text-muted-foreground" style="grid-template-rows: repeat(7, 12px)"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+              <div>
+                <div id="heatMonths" class="relative h-[14px] text-[10.5px] text-muted-foreground"></div>
+                <div id="heatmap" class="heat mt-1" role="img" aria-label="Heatmap of daily reading minutes, June to November 2026"></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-[12px] text-muted-foreground">0 · 1–15 · 16–30 · 31–60 · 60+ minutes. Outlined square is today.</p>
+        </div>
+
+        <div class="card mt-4 p-5 md:p-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 class="font-serif text-[21px] tracking-tight">Pages per week</h2><p class="text-[13px] text-muted-foreground">Last 12 weeks · average 205</p></div>
+            <span class="text-[12px] text-muted-foreground">Best week: Nov 10, 288 pages</span>
+          </div>
+          <div id="weekChart" class="mt-6"></div>
+        </div>
+      </main>
+    </div>
+    <nav data-shell="tabbar" data-active="stats" class="lg:hidden"></nav>
+  </div>
+</section>
+
+<!-- ================= 7. ONBOARDING ================= -->
+<section id="onboarding" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">7</span><h2 class="font-serif text-[28px] tracking-tight">Onboarding</h2><p class="text-muted-foreground">First run, two steps. No sidebar until it's done.</p></div>
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="frame">
+      <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/welcome · step 1</em></div>
+      <div class="flex flex-col items-center px-5 py-10 md:px-10">
+        <div class="flex w-full max-w-md items-center justify-between">
+          <span class="flex items-center gap-2"><span class="grid h-7 w-7 place-items-center rounded-md bg-primary font-serif text-[17px] italic leading-none text-primary-foreground">f</span><span class="font-serif text-[18px]">Folio</span></span>
+          <span class="flex items-center gap-1.5 text-[12px] text-muted-foreground">Step 1 of 2 <span class="ml-1 h-1.5 w-6 rounded-full bg-primary"></span><span class="h-1.5 w-6 rounded-full bg-muted"></span></span>
+        </div>
+        <div class="mt-10 w-full max-w-md">
+          <h1 class="font-serif text-[32px] leading-tight tracking-tight">Set a goal you'll actually keep.</h1>
+          <p class="mt-2 text-muted-foreground">You can change these any time in Settings.</p>
+          <div class="mt-8">
+            <label class="font-medium" for="bookGoal">Books per year</label>
+            <div class="mt-3 flex items-center gap-3">
+              <button class="btn btn-outline btn-icon h-12 w-12 rounded-full" data-step="-1" aria-label="One fewer book"><svg class="ic h-4 w-4"><use href="#i-minus"/></svg></button>
+              <output id="bookGoal" class="w-24 text-center font-serif text-[52px] leading-none tabular">24</output>
+              <button class="btn btn-outline btn-icon h-12 w-12 rounded-full" data-step="1" aria-label="One more book"><svg class="ic h-4 w-4"><use href="#i-plus"/></svg></button>
+              <p id="bookGoalHint" class="min-w-0 flex-1 text-[13px] text-muted-foreground">About one every two weeks.</p>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2" data-chips="books"><button class="chip" data-v="6">6</button><button class="chip" data-v="12">12</button><button class="chip is-on" data-v="24">24</button><button class="chip" data-v="52">52</button></div>
+          </div>
+          <div class="mt-8 border-t border-border pt-7">
+            <p class="font-medium">Minutes a day</p>
+            <div class="mt-3 flex flex-wrap gap-2" data-chips="minutes"><button class="chip" data-v="10">10 min</button><button class="chip" data-v="20">20 min</button><button class="chip is-on" data-v="30">30 min</button><button class="chip" data-v="45">45 min</button><button class="chip" data-v="60">1 hour</button></div>
+            <p class="mt-3 text-[13px] text-muted-foreground">30 minutes a day is roughly 18 books a year at an average pace.</p>
+          </div>
+          <button class="btn btn-primary btn-lg mt-9 w-full">Continue<svg class="ic h-4 w-4"><use href="#i-arrow-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><span></span><span></span><span></span><em>folio.app/welcome · step 2</em></div>
+      <div class="flex flex-col items-center px-5 py-10 md:px-10">
+        <div class="flex w-full max-w-md items-center justify-between">
+          <button class="btn btn-ghost btn-sm -ml-3 text-muted-foreground"><svg class="ic h-4 w-4"><use href="#i-chevron-left"/></svg>Back</button>
+          <span class="flex items-center gap-1.5 text-[12px] text-muted-foreground">Step 2 of 2 <span class="ml-1 h-1.5 w-6 rounded-full bg-primary"></span><span class="h-1.5 w-6 rounded-full bg-primary"></span></span>
+        </div>
+        <div class="mt-10 w-full max-w-md">
+          <h1 class="font-serif text-[32px] leading-tight tracking-tight">What are you reading right now?</h1>
+          <p class="mt-2 text-muted-foreground">Add one book to start. Folio tracks the rest from your sessions.</p>
+          <div class="relative mt-6">
+            <svg class="ic pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"><use href="#i-search"/></svg>
+            <input id="onbSearch" class="input h-12 rounded-lg pl-10 text-[15px]" placeholder="Title, author or ISBN">
+          </div>
+          <p class="label mt-7">Popular with readers this month</p>
+          <div class="mt-3 grid grid-cols-4 gap-3">
+            <button class="group text-left"><div class="cover w-full" data-book="hailmary"></div><p class="mt-2 line-clamp-2 text-[12px] font-medium leading-tight">Project Hail Mary</p></button>
+            <button class="group relative text-left"><div class="cover w-full ring-2 ring-primary ring-offset-2 ring-offset-background" data-book="overstory"></div><span class="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground"><svg class="ic h-3 w-3"><use href="#i-check"/></svg></span><p class="mt-2 line-clamp-2 text-[12px] font-medium leading-tight">The Overstory</p></button>
+            <button class="group text-left"><div class="cover w-full" data-book="moscow"></div><p class="mt-2 line-clamp-2 text-[12px] font-medium leading-tight">A Gentleman in Moscow</p></button>
+            <button class="group text-left"><div class="cover w-full" data-book="demon"></div><p class="mt-2 line-clamp-2 text-[12px] font-medium leading-tight">Demon Copperhead</p></button>
+          </div>
+          <div class="mt-6 rounded-lg border border-border bg-card p-3 text-[13.5px]">
+            <p><span class="font-medium">The Overstory</span> <span class="text-muted-foreground">· Richard Powers</span></p>
+            <div class="mt-2 flex items-center gap-2"><label for="onbPage" class="text-muted-foreground">I'm on page</label><input id="onbPage" class="input h-8 w-20 tabular" value="1" type="number"><span class="text-muted-foreground tabular">of 502</span></div>
+          </div>
+          <button class="btn btn-primary btn-lg mt-6 w-full">Start reading</button>
+          <button class="btn btn-ghost mt-2 w-full text-muted-foreground">Skip for now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOBILE ================= -->
+<section id="mobile" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">↳</span><h2 class="font-serif text-[28px] tracking-tight">At phone width</h2><p class="text-muted-foreground">Below <code>lg</code> the sidebar becomes a bottom tab bar. Same components, one column.</p></div>
+  <div class="flex flex-wrap justify-center gap-8 xl:justify-between">
+    <!-- Phone: Today -->
+    <div class="phone">
+      <div class="px-5 pb-4 pt-6">
+        <div class="flex items-center justify-between"><p class="text-[12px] text-muted-foreground">Thu, Nov 20</p><span class="flex items-center gap-1 text-[13px] font-medium text-streak"><svg class="ic filled h-4 w-4"><use href="#i-flame"/></svg>12</span></div>
+        <h3 class="mt-1 font-serif text-[28px] leading-tight tracking-tight">Good evening, Maya</h3>
+        <div class="card mt-5 flex items-center gap-4 p-4">
+          <div class="relative h-[76px] w-[76px] shrink-0"><svg viewBox="0 0 76 76" class="h-full w-full -rotate-90"><circle cx="38" cy="38" r="32" fill="none" stroke-width="7" class="ring-track"/><circle cx="38" cy="38" r="32" fill="none" stroke-width="7" stroke-linecap="round" class="ring-fill" stroke-dasharray="201.06" stroke-dashoffset="80.42"/></svg><div class="absolute inset-0 grid place-items-center font-serif text-[22px] tabular">18</div></div>
+          <div class="min-w-0"><p class="font-medium">12 min to go</p><p class="text-[12.5px] text-muted-foreground">of today's 30 minutes</p></div>
+        </div>
+        <button class="btn btn-primary btn-lg mt-3 w-full"><svg class="ic filled h-4 w-4"><use href="#i-play"/></svg>Start reading session</button>
+        <p class="mt-6 font-serif text-[18px]">Currently reading</p>
+        <div class="no-scrollbar -mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2">
+          <div class="w-[132px] shrink-0"><div class="cover w-full" data-book="middlemarch"></div><div class="bar mt-2.5"><span style="width:81%"></span></div><p class="mt-1.5 text-[11.5px] text-muted-foreground tabular">81% · 168 left</p></div>
+          <div class="w-[132px] shrink-0"><div class="cover w-full" data-book="sweetgrass"></div><div class="bar mt-2.5"><span style="width:74%"></span></div><p class="mt-1.5 text-[11.5px] text-muted-foreground tabular">74% · 107 left</p></div>
+          <div class="w-[132px] shrink-0"><div class="cover w-full" data-book="tomorrow"></div><div class="bar mt-2.5"><span style="width:34%"></span></div><p class="mt-1.5 text-[11.5px] text-muted-foreground tabular">34% · 274 left</p></div>
+        </div>
+      </div>
+      <nav data-shell="tabbar" data-active="today"></nav>
+    </div>
+    <!-- Phone: Library list -->
+    <div class="phone">
+      <div class="px-5 pb-4 pt-6">
+        <div class="flex items-center justify-between"><h3 class="font-serif text-[28px] tracking-tight">Library</h3><button class="btn btn-primary btn-icon rounded-full" aria-label="Add book"><svg class="ic h-4 w-4"><use href="#i-plus"/></svg></button></div>
+        <div class="no-scrollbar mt-4 overflow-x-auto"><div class="tabs"><button class="tab is-active">Reading <span class="count">3</span></button><button class="tab">Want to read <span class="count">18</span></button><button class="tab">Finished <span class="count">21</span></button></div></div>
+        <div class="mt-3 divide-y divide-border">
+          <div class="flex items-center gap-3 py-3"><div class="cover w-11" data-book="middlemarch"></div><div class="min-w-0 flex-1"><p class="truncate font-medium">Middlemarch</p><p class="truncate text-[12px] text-muted-foreground">George Eliot</p><div class="bar mt-2"><span style="width:81%"></span></div></div><span class="text-[12px] font-medium tabular">81%</span></div>
+          <div class="flex items-center gap-3 py-3"><div class="cover w-11" data-book="sweetgrass"></div><div class="min-w-0 flex-1"><p class="truncate font-medium">Braiding Sweetgrass</p><p class="truncate text-[12px] text-muted-foreground">Robin Wall Kimmerer</p><div class="bar mt-2"><span style="width:74%"></span></div></div><span class="text-[12px] font-medium tabular">74%</span></div>
+          <div class="flex items-center gap-3 py-3"><div class="cover w-11" data-book="tomorrow"></div><div class="min-w-0 flex-1"><p class="truncate font-medium">Tomorrow, and Tomorrow, and Tomorrow</p><p class="truncate text-[12px] text-muted-foreground">Gabrielle Zevin</p><div class="bar mt-2"><span style="width:34%"></span></div></div><span class="text-[12px] font-medium tabular">34%</span></div>
+        </div>
+        <div class="h-[118px]"></div>
+      </div>
+      <nav data-shell="tabbar" data-active="library"></nav>
+    </div>
+    <!-- Phone: End session drawer -->
+    <div class="phone relative">
+      <div class="px-5 pt-6 text-center">
+        <p class="text-[12px] text-muted-foreground">Middlemarch · from p. 712</p>
+        <p class="mt-16 font-serif text-[84px] leading-none tracking-tight text-foreground/25 tabular">24:37</p>
+      </div>
+      <div class="absolute inset-0 bg-foreground/25"></div>
+      <div class="relative mt-[76px] rounded-t-[24px] border-t border-border bg-popover px-5 pb-6 pt-3 shadow-pop">
+        <span class="mx-auto block h-1.5 w-10 rounded-full bg-muted"></span>
+        <h3 class="mt-4 font-serif text-[22px] leading-tight tracking-tight">What page are you on now?</h3>
+        <div class="mt-4 flex items-center gap-2"><button class="btn btn-outline btn-icon h-12 w-12" aria-label="One page back"><svg class="ic h-4 w-4"><use href="#i-minus"/></svg></button><input id="endPageMobile" class="input h-12 flex-1 text-center font-serif text-[26px] tabular" type="number" value="724" aria-label="Current page"><button class="btn btn-outline btn-icon h-12 w-12" aria-label="One page forward"><svg class="ic h-4 w-4"><use href="#i-plus"/></svg></button></div>
+        <p class="mt-3 text-center text-[13px] text-muted-foreground tabular">24 min · 12 pages · 30 pages/hr</p>
+        <button class="btn btn-primary btn-lg mt-5 w-full">Save session</button>
+        <button class="btn btn-ghost mt-1 w-full text-muted-foreground">Discard session</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPONENTS ================= -->
+<section id="components" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">◆</span><h2 class="font-serif text-[28px] tracking-tight">Components</h2><p class="text-muted-foreground">The building blocks, with the shadcn/ui primitive each one maps to.</p></div>
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Buttons</p><code class="text-[11.5px] text-muted-foreground">Button</code></div>
+      <div class="mt-4 flex flex-wrap items-center gap-2"><button class="btn btn-primary">Start session</button><button class="btn btn-secondary">Log progress</button><button class="btn btn-ghost">Skip</button><button class="btn btn-outline btn-icon" aria-label="More"><svg class="ic h-4 w-4"><use href="#i-ellipsis"/></svg></button><button class="btn btn-primary" disabled>Saving…</button></div>
+      <p class="mt-3 text-[12px] text-muted-foreground">Sizes sm 32 · default 36 · lg 44. One primary per view.</p></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Inputs</p><code class="text-[11.5px] text-muted-foreground">Input · Label</code></div>
+      <div class="mt-4 flex flex-col gap-3">
+        <div><label for="cmpTitle" class="text-[13px] font-medium">Title</label><input id="cmpTitle" class="input mt-1.5" value="The Left Hand of Darkness"></div>
+        <div><label for="cmpPages" class="text-[13px] font-medium">Total pages</label><input id="cmpPages" class="input mt-1.5 border-destructive focus-visible:ring-destructive/30" value="0"><p class="mt-1 text-[12px] text-destructive">Enter the page count from the book's last numbered page.</p></div>
+      </div></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Shelf badge</p><code class="text-[11.5px] text-muted-foreground">Badge</code></div>
+      <div class="mt-4 flex flex-wrap gap-2"><span class="badge badge-reading"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Reading</span><span class="badge badge-want"><span class="h-1.5 w-1.5 rounded-full bg-muted-foreground/60"></span>Want to read</span><span class="badge badge-finished"><svg class="ic h-3 w-3"><use href="#i-check"/></svg>Finished</span></div>
+      <p class="mt-3 text-[12px] text-muted-foreground">Ember = in progress, sage = done, neutral = someday.</p></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Progress bar</p><code class="text-[11.5px] text-muted-foreground">Progress</code></div>
+      <div class="mt-5 flex flex-col gap-4">
+        <div><div class="flex justify-between text-[12px]"><span class="text-muted-foreground">Page 142 of 416</span><span class="font-medium tabular">34%</span></div><div class="bar mt-1.5"><span style="width:34%"></span></div></div>
+        <div><div class="flex justify-between text-[12px]"><span class="text-muted-foreground">Yearly goal</span><span class="font-medium tabular">21 / 24</span></div><div class="bar mt-1.5 h-2.5"><span style="width:87.5%"></span></div></div>
+      </div></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Progress ring</p><code class="text-[11.5px] text-muted-foreground">custom · GoalRing</code></div>
+      <div class="mt-4 flex items-center gap-5">
+        <div class="relative h-16 w-16"><svg viewBox="0 0 64 64" class="h-full w-full -rotate-90"><circle cx="32" cy="32" r="27" fill="none" stroke-width="6" class="ring-track"/><circle cx="32" cy="32" r="27" fill="none" stroke-width="6" stroke-linecap="round" class="ring-fill" stroke-dasharray="169.65" stroke-dashoffset="67.86"/></svg><span class="absolute inset-0 grid place-items-center font-serif text-[18px] tabular">18</span></div>
+        <div class="relative h-16 w-16"><svg viewBox="0 0 64 64" class="h-full w-full -rotate-90"><circle cx="32" cy="32" r="27" fill="none" stroke-width="6" class="ring-track"/><circle cx="32" cy="32" r="27" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0" style="stroke:hsl(var(--success))"/></svg><span class="absolute inset-0 grid place-items-center text-success"><svg class="ic h-5 w-5"><use href="#i-check"/></svg></span></div>
+        <p class="min-w-0 text-[12px] text-muted-foreground">Ember while in progress; turns success-green with a check at 100%.</p>
+      </div></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Star rating</p><code class="text-[11.5px] text-muted-foreground">custom · RadioGroup</code></div>
+      <div class="mt-4 flex items-center gap-1" data-rating="4" data-size="h-6 w-6" data-interactive></div>
+      <p class="mt-3 text-[12px] text-muted-foreground">Click to rate, click the same star to clear. Arrow keys move, filled = --streak.</p></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Toast</p><code class="text-[11.5px] text-muted-foreground">Sonner</code></div>
+      <div class="mt-4 flex items-center gap-3 rounded-lg border border-border bg-popover p-3 shadow-pop">
+        <div class="cover w-8" data-book="overstory"></div>
+        <div class="min-w-0 flex-1"><p class="text-[13.5px] font-medium">Added to Want to read</p><p class="truncate text-[12px] text-muted-foreground">The Overstory</p></div>
+        <button class="btn btn-ghost btn-sm">Undo</button>
+      </div>
+      <p class="mt-3 text-[12px] text-muted-foreground">Bottom-right on desktop, top-center on mobile. 5 s, Undo where reversible.</p></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Empty state</p><code class="text-[11.5px] text-muted-foreground">custom · EmptyState</code></div>
+      <div class="mt-4 rounded-lg border border-dashed border-input px-4 py-6 text-center">
+        <svg class="ic mx-auto h-6 w-6 text-muted-foreground"><use href="#i-book-plus"/></svg>
+        <p class="mt-2 font-serif text-[18px]">No finished books yet</p>
+        <p class="mt-1 text-[12.5px] text-muted-foreground">Finish your first book and it lands here, with your rating.</p>
+      </div>
+      <p class="mt-3 text-[12px] text-muted-foreground">What this is · why it's empty · one action.</p></div>
+    <div class="card p-5"><div class="flex justify-between"><p class="font-medium">Book cover</p><code class="text-[11.5px] text-muted-foreground">custom · BookCover</code></div>
+      <div class="mt-4 flex items-end gap-3"><div class="cover w-10" data-book="lefthand"></div><div class="cover w-14" data-book="educated"></div><div class="cover w-20" data-book="station"></div></div>
+      <p class="mt-3 text-[12px] text-muted-foreground">Open Library image over a generated title cover. Ratio 2:3, spine shadow.</p></div>
+  </div>
+</section>
+
+<!-- ================= HANDOFF ================= -->
+<section id="handoff" class="scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="sec-num">§</span><h2 class="font-serif text-[28px] tracking-tight">Design tokens &amp; handoff</h2><p class="text-muted-foreground">Same values as <code>design/tokens.css</code>. HSL channels, shadcn naming.</p></div>
+
+  <div class="card overflow-hidden">
+    <div class="scroll-x">
+      <table class="spec min-w-[720px]">
+        <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead>
+        <tbody id="tokenRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    <div class="card p-5 md:p-6 min-w-0">
+      <h3 class="font-serif text-[21px] tracking-tight">Type</h3>
+      <p class="mt-1 text-[13px] text-muted-foreground"><b class="font-medium text-foreground">Newsreader</b> (serif, optical sizes 6–72) for titles, numbers and quotes. <b class="font-medium text-foreground">Geist</b> (sans, 400/500/600) for everything else. Load both with <code>next/font/google</code>.</p>
+      <div class="scroll-x mt-4">
+        <table class="spec min-w-[460px]">
+          <thead><tr><th>Role</th><th>Spec</th><th>Sample</th></tr></thead>
+          <tbody>
+            <tr><td>Timer</td><td><code>serif 168/1 · -3%</code></td><td class="font-serif text-[32px] leading-none tabular">24:37</td></tr>
+            <tr><td>Display</td><td><code>serif 36–40/1.05 · -1%</code></td><td class="font-serif text-[28px] leading-tight">Middlemarch</td></tr>
+            <tr><td>Stat</td><td><code>serif 32–52/1 · tnum</code></td><td class="font-serif text-[26px] tabular">6,842</td></tr>
+            <tr><td>H2</td><td><code>serif 21/1.3</code></td><td class="font-serif text-[21px]">Currently reading</td></tr>
+            <tr><td>Book title</td><td><code>serif 18/1.2</code></td><td class="font-serif text-[18px]">Klara and the Sun</td></tr>
+            <tr><td>Quote</td><td><code>serif italic 17/1.35</code></td><td class="font-serif text-[17px] italic">“A narrow mind…”</td></tr>
+            <tr><td>Body</td><td><code>sans 14/1.5</code></td><td>Pick up at page 712.</td></tr>
+            <tr><td>Small</td><td><code>sans 12–13/1.45</code></td><td class="text-[12.5px] text-muted-foreground">168 pages left</td></tr>
+            <tr><td>Label</td><td><code>sans 500 11 · +8% · upper</code></td><td><span class="label">Today's goal</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card p-5 md:p-6 min-w-0">
+      <h3 class="font-serif text-[21px] tracking-tight">Shape, depth, spacing</h3>
+      <dl class="mt-4 grid gap-4 text-[13.5px]">
+        <div><dt class="font-medium">Radius</dt><dd class="text-muted-foreground"><code>--radius: 0.75rem</code>. Cards <code>rounded-xl</code> (16), buttons/inputs <code>rounded-md</code> (10), big CTA <code>rounded-lg</code> (12), pills <code>rounded-full</code>. Covers 2 / 5 px (spine side tighter).</dd></div>
+        <div><dt class="font-medium">Shadow</dt><dd class="text-muted-foreground"><code>shadow-card</code> on cards only, <code>shadow-cover</code> on every BookCover, <code>shadow-pop</code> on menus, dialogs, toasts. Dark mode swaps shadow color to black at higher alpha.</dd></div>
+        <div><dt class="font-medium">Spacing</dt><dd class="text-muted-foreground">4 px grid. Page padding <code>px-5 py-6</code> → <code>md:px-10 md:py-9</code>. Card padding 20 / 24. Grid gaps 16 between cards, 32 between page sections. Sidebar 240 px (<code>w-60</code>), shown at <code>lg</code> (1024).</dd></div>
+        <div><dt class="font-medium">Motion</dt><dd class="text-muted-foreground">150 ms ease-out for hover/press, 600 ms for ring and bar fills on load, 2 s pulse on the live dot. All off under <code>prefers-reduced-motion</code>.</dd></div>
+        <div><dt class="font-medium">Numbers</dt><dd class="text-muted-foreground">Always <code>tabular-nums</code>. Pages as “Page 712 of 880”, durations “1 h 1 min”, dates “Thu, Nov 27”.</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card mt-4 p-5 md:p-6">
+    <h3 class="font-serif text-[21px] tracking-tight">Component map</h3>
+    <div class="scroll-x mt-4">
+      <table class="spec min-w-[720px]">
+        <thead><tr><th>In the design</th><th>Build with</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Sidebar + bottom tab bar</td><td><code>Sidebar</code> (shadcn) + custom <code>TabBar</code></td><td>One nav config array drives both. Tab bar <code>lg:hidden</code>, fixed bottom, adds <code>env(safe-area-inset-bottom)</code>.</td></tr>
+          <tr><td>Library shelves</td><td><code>Tabs</code></td><td>Shelf in URL: <code>?shelf=reading|want|finished</code>. Count in a pill inside the trigger.</td></tr>
+          <tr><td>Grid / list toggle</td><td><code>ToggleGroup</code> type="single"</td><td>Persist per user in localStorage.</td></tr>
+          <tr><td>Sort menu, status selector</td><td><code>DropdownMenu</code> with <code>DropdownMenuRadioGroup</code></td><td>Status selector on Book detail is the same shelf list with colored dots.</td></tr>
+          <tr><td>“Add to shelf” split button</td><td><code>Button</code> + <code>DropdownMenu</code></td><td>Left half adds to Want to read. Books already shelved show a Badge instead.</td></tr>
+          <tr><td>Discover search</td><td><code>Input</code> (+ <code>Command</code> for ⌘K)</td><td>Debounce 300 ms. Open Library <code>/search.json?q=&amp;fields=key,title,author_name,first_publish_year,number_of_pages_median,isbn&amp;limit=20</code>. Skeleton after 150 ms.</td></tr>
+          <tr><td>Page slider + inline page input</td><td><code>Slider</code> + <code>Input type=number</code></td><td>Two-way bound. Commit on blur / Enter, then toast “Progress saved”.</td></tr>
+          <tr><td>End-session sheet</td><td><code>Dialog</code> ≥ md, <code>Drawer</code> (vaul) below</td><td>Page input pre-filled with start page. Pages/hr computed live.</td></tr>
+          <tr><td>Celebration</td><td><code>Dialog</code>, custom content</td><td>Show only the first time the daily goal is met that day.</td></tr>
+          <tr><td>Progress bar / ring</td><td><code>Progress</code> / custom SVG <code>GoalRing</code></td><td>Ring: r, stroke, dasharray = 2πr, dashoffset = 2πr × (1 − value).</td></tr>
+          <tr><td>Heatmap, pages-per-week</td><td>Custom grid / Recharts <code>BarChart</code> via shadcn <code>Chart</code></td><td>Heatmap buckets: 0, 1–15, 16–30, 31–60, 60+ min. Tooltip on hover.</td></tr>
+          <tr><td>Toast</td><td><code>Sonner</code></td><td>Include Undo when the action can be reversed.</td></tr>
+          <tr><td>Book cover</td><td>custom <code>BookCover</code> + <code>next/image</code></td><td><code>covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false</code> returns 404 when missing; on error show the generated title cover (hue from a hash of the title). Add the host to <code>images.remotePatterns</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mt-4 p-5 md:p-6">
+    <h3 class="font-serif text-[21px] tracking-tight">Behavior notes</h3>
+    <ul class="mt-3 grid gap-2 text-[13.5px] text-muted-foreground md:grid-cols-2">
+      <li><b class="font-medium text-foreground">Streak</b> counts consecutive days the daily-minutes goal was met. Today stays “in progress” until it's met, so a streak never drops before midnight.</li>
+      <li><b class="font-medium text-foreground">Pace</b> = pages read in the last 14 days ÷ 14. Finish date = today + pages left ÷ pace. Hide the line if fewer than 3 sessions.</li>
+      <li><b class="font-medium text-foreground">Yearly goal</b> “On pace” when finished ≥ goal × (day of year ÷ 365) − 0.5. Otherwise say “Behind by N”.</li>
+      <li><b class="font-medium text-foreground">Session</b> timer keeps running with the tab hidden (store start time, not ticks). Request a screen wake lock while running.</li>
+      <li><b class="font-medium text-foreground">Dark mode</b> uses the <code>.dark</code> class (next-themes, <code>attribute="class"</code>, default system).</li>
+      <li><b class="font-medium text-foreground">Copy</b>: sentence case, verbs on buttons, no exclamation marks. Errors say what to do next.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+(function () {
+  // ---------- Books (ISBN-13, hue for the fallback cover) ----------
+  const BOOKS = {
+    middlemarch: { t: 'Middlemarch', a: 'George Eliot', isbn: '9780141439549', h: 200 },
+    sweetgrass:  { t: 'Braiding Sweetgrass', a: 'Robin Wall Kimmerer', isbn: '9781571313560', h: 95 },
+    tomorrow:    { t: 'Tomorrow, and Tomorrow, and Tomorrow', a: 'Gabrielle Zevin', isbn: '9780593321201', h: 345 },
+    klara:       { t: 'Klara and the Sun', a: 'Kazuo Ishiguro', isbn: '9780593318171', h: 40 },
+    remains:     { t: 'The Remains of the Day', a: 'Kazuo Ishiguro', isbn: '9780679731726', h: 160 },
+    neverlet:    { t: 'Never Let Me Go', a: 'Kazuo Ishiguro', isbn: '9781400078776', h: 210 },
+    buried:      { t: 'The Buried Giant', a: 'Kazuo Ishiguro', isbn: '9780307271037', h: 120 },
+    artist:      { t: 'An Artist of the Floating World', a: 'Kazuo Ishiguro', isbn: '9780679722663', h: 5 },
+    piranesi:    { t: 'Piranesi', a: 'Susanna Clarke', isbn: '9781635575637', h: 185 },
+    hailmary:    { t: 'Project Hail Mary', a: 'Andy Weir', isbn: '9780593135204', h: 230 },
+    educated:    { t: 'Educated', a: 'Tara Westover', isbn: '9780399590504', h: 30 },
+    station:     { t: 'Station Eleven', a: 'Emily St. John Mandel', isbn: '9780804172448', h: 260 },
+    fourthousand:{ t: 'Four Thousand Weeks', a: 'Oliver Burkeman', isbn: '9780374159122', h: 15 },
+    lefthand:    { t: 'The Left Hand of Darkness', a: 'Ursula K. Le Guin', isbn: '9780441478125', h: 275 },
+    pachinko:    { t: 'Pachinko', a: 'Min Jin Lee', isbn: '9781455563937', h: 330 },
+    demon:       { t: 'Demon Copperhead', a: 'Barbara Kingsolver', isbn: '9780063251922', h: 25 },
+    overstory:   { t: 'The Overstory', a: 'Richard Powers', isbn: '9780393635522', h: 140 },
+    moscow:      { t: 'A Gentleman in Moscow', a: 'Amor Towles', isbn: '9780670026197', h: 355 },
+  };
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const star = (on, size) => `<svg class="ic ${on ? 'filled text-streak' : 'text-input'} ${size}"><use href="#i-star"/></svg>`;
+
+  // ---------- Finished grid ----------
+  const finished = [
+    ['pachinko', 5, 'Nov 9'], ['klara', 4, 'Oct 28'], ['hailmary', 5, 'Oct 12'], ['piranesi', 5, 'Sep 30'], ['educated', 4, 'Sep 14'],
+    ['remains', 5, 'Aug 29'], ['fourthousand', 4, 'Aug 10'], ['lefthand', 4, 'Jul 26'], ['station', 4, 'Jul 8'], ['demon', 5, 'Jun 21'],
+  ];
+  document.getElementById('finishedGrid').innerHTML = finished.map(([k, r, d]) => {
+    const b = BOOKS[k];
+    return `<a href="#book" class="group min-w-0">
+      <div class="cover w-full transition-transform duration-150 group-hover:-translate-y-0.5" data-book="${k}"></div>
+      <p class="mt-3 line-clamp-2 font-serif text-[15.5px] leading-tight">${esc(b.t)}</p>
+      <p class="mt-0.5 truncate text-[12.5px] text-muted-foreground">${esc(b.a)}</p>
+      <div class="mt-1.5 flex items-center justify-between gap-2"><span class="flex gap-0.5" aria-label="${r} of 5 stars">${[1,2,3,4,5].map(i => star(i <= r, 'h-3.5 w-3.5')).join('')}</span><span class="text-[11.5px] text-muted-foreground tabular">${d}</span></div>
+    </a>`;
+  }).join('');
+
+  // ---------- Covers: generated face + Open Library image on top ----------
+  document.querySelectorAll('[data-book]').forEach((el) => {
+    const b = BOOKS[el.dataset.book]; if (!b) return;
+    el.style.setProperty('--h', b.h);
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${b.t} by ${b.a}`);
+    el.innerHTML = `<div class="cover-face" style="--h:${b.h}"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></div>`;
+    const img = new Image();
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.onerror = () => img.remove();
+    img.src = `https://covers.openlibrary.org/b/isbn/${b.isbn}-M.jpg?default=false`;
+    el.appendChild(img);
+  });
+
+  // ---------- Shell (sidebar + tab bar) ----------
+  const sb = document.getElementById('tpl-sidebar'), tb = document.getElementById('tpl-tabbar');
+  document.querySelectorAll('[data-shell]').forEach((host) => {
+    const tpl = host.dataset.shell === 'sidebar' ? sb : tb;
+    host.appendChild(tpl.content.cloneNode(true));
+    host.querySelectorAll(`[data-nav="${host.dataset.active}"]`).forEach((a) => { a.classList.add('is-active'); a.setAttribute('aria-current', 'page'); });
+  });
+
+  // ---------- Ratings ----------
+  document.querySelectorAll('[data-rating]').forEach((el) => {
+    let val = +el.dataset.rating; const size = el.dataset.size || 'h-4 w-4';
+    const draw = () => {
+      el.innerHTML = [1,2,3,4,5].map(i => `<button type="button" class="rounded-sm" aria-label="${i} star${i > 1 ? 's' : ''}" aria-pressed="${i <= val}" data-i="${i}">${star(i <= val, size)}</button>`).join('');
+    };
+    draw();
+    el.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (!btn) return; const i = +btn.dataset.i; val = val === i ? 0 : i; draw(); });
+  });
+
+  // ---------- 24 spines for the yearly goal ----------
+  const spines = document.getElementById('spines');
+  const hues = [200, 95, 345, 40, 160, 210, 120, 5, 185, 230, 30, 260, 15, 275, 330, 25, 140, 355, 60, 300, 180];
+  spines.innerHTML = Array.from({ length: 24 }, (_, i) => {
+    const hgt = [88, 100, 76, 92, 84, 96, 80, 100, 72, 90][i % 10];
+    return i < 21
+      ? `<span class="flex-1 rounded-[2px]" style="height:${hgt}%;background:hsl(${hues[i]} 30% 42%)"></span>`
+      : `<span class="flex-1 rounded-[2px] border border-dashed border-input" style="height:${hgt}%"></span>`;
+  }).join('');
+
+  // ---------- Heatmap: 26 weeks ending today (Thu, Nov 20 2026) ----------
+  const heat = document.getElementById('heatmap'), months = document.getElementById('heatMonths');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const today = new Date(2026, 10, 20);
+  const start = new Date(today); start.setDate(start.getDate() - (25 * 7) - ((today.getDay() + 6) % 7)); // Monday, 25 weeks back
+  const cells = []; const monthLabels = [];
+  for (let w = 0; w < 26; w++) {
+    for (let d = 0; d < 7; d++) {
+      const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d);
+      if (d === 0 && dt.getDate() <= 7) monthLabels.push([w, dt.toLocaleString('en-US', { month: 'short' })]);
+      if (dt > today) { cells.push('<i data-empty></i>'); continue; }
+      const daysAgo = Math.round((today - dt) / 864e5);
+      let l; const r = rnd();
+      if (daysAgo <= 12) l = daysAgo === 0 ? 2 : (r < .5 ? 2 : r < .85 ? 3 : 4);
+      else if (daysAgo === 13) l = 0;
+      else l = r < .2 ? 0 : r < .38 ? 1 : r < .66 ? 2 : r < .9 ? 3 : 4;
+      if (dt >= new Date(2026, 6, 2) && dt <= new Date(2026, 7, 4) && l === 0) l = 2; // the 34-day streak
+      const mins = [0, 10, 24, 45, 75][l];
+      cells.push(`<i data-l="${l}" ${daysAgo === 0 ? 'data-today' : ''} title="${dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}: ${mins ? '~' + mins + ' min' : 'no reading'}"></i>`);
+    }
+  }
+  heat.innerHTML = cells.join('');
+  months.innerHTML = monthLabels.map(([w, m]) => `<span class="absolute" style="left:${w * 15}px">${m}</span>`).join('');
+
+  // ---------- Pages per week bar chart (SVG, to scale) ----------
+  const weeks = [['Sep 1', 148], ['Sep 8', 192], ['Sep 15', 121], ['Sep 22', 236], ['Sep 29', 210], ['Oct 6', 175], ['Oct 13', 264], ['Oct 20', 198], ['Oct 27', 240], ['Nov 3', 221], ['Nov 10', 288], ['Nov 17', 117]];
+  const W = 720, H = 220, padL = 34, padB = 26, padT = 18, max = 300;
+  const iw = W - padL - 8, ih = H - padB - padT, bw = iw / weeks.length;
+  const y = (v) => padT + ih - (v / max) * ih;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="h-auto w-full min-w-[520px]" role="img" aria-label="Pages read per week, last 12 weeks">`;
+  [0, 100, 200, 300].forEach((t) => { svg += `<line x1="${padL}" x2="${W - 8}" y1="${y(t)}" y2="${y(t)}" style="stroke:hsl(var(--border))" stroke-dasharray="${t ? '3 4' : ''}"/><text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" style="fill:hsl(var(--muted-foreground))">${t}</text>`; });
+  svg += `<line x1="${padL}" x2="${W - 8}" y1="${y(205)}" y2="${y(205)}" style="stroke:hsl(var(--foreground) / .35)" stroke-dasharray="1 3"/><text x="${W - 10}" y="${y(205) - 5}" text-anchor="end" font-size="10.5" style="fill:hsl(var(--muted-foreground))">avg 205</text>`;
+  weeks.forEach(([lab, v], i) => {
+    const x = padL + i * bw + bw * 0.2, w = bw * 0.6, last = i === weeks.length - 1, best = v === 288;
+    svg += `<rect x="${x}" y="${y(v)}" width="${w}" height="${ih + padT - y(v)}" rx="4" style="fill:hsl(var(--primary) / ${last ? .35 : best ? 1 : .78})"><title>Week of ${lab}: ${v} pages</title></rect>`;
+    if (best || last) svg += `<text x="${x + w / 2}" y="${y(v) - 6}" text-anchor="middle" font-size="11" font-weight="600" style="fill:hsl(var(--foreground))">${v}${last ? ' so far' : ''}</text>`;
+    if (i % 2 === 0 || last) svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" style="fill:hsl(var(--muted-foreground))">${last ? 'This wk' : lab}</text>`;
+  });
+  document.getElementById('weekChart').innerHTML = `<div class="scroll-x">${svg}</svg></div>`;
+
+  // ---------- Book detail slider <-> input ----------
+  const sl = document.getElementById('pageSlider'), pi = document.getElementById('pageInput');
+  const pct = document.getElementById('pctOut'), left = document.getElementById('leftOut');
+  const sync = (v) => { v = Math.max(0, Math.min(880, +v || 0)); const p = Math.round(v / 880 * 100); sl.value = v; pi.value = v; sl.style.setProperty('--p', (v / 880 * 100) + '%'); pct.textContent = p + '%'; left.textContent = (880 - v) + ' pages left'; };
+  sl.addEventListener('input', () => sync(sl.value)); pi.addEventListener('change', () => sync(pi.value));
+
+  // ---------- Onboarding stepper + chips ----------
+  const out = document.getElementById('bookGoal'), hint = document.getElementById('bookGoalHint');
+  const hintFor = (n) => n <= 6 ? 'About one every two months.' : n <= 12 ? 'About one a month.' : n <= 26 ? 'About one every two weeks.' : n <= 52 ? 'About one a week.' : 'More than one a week. Bold.';
+  const setBooks = (n) => { n = Math.max(1, Math.min(200, n)); out.textContent = n; hint.textContent = hintFor(n); document.querySelectorAll('[data-chips="books"] .chip').forEach(c => c.classList.toggle('is-on', +c.dataset.v === n)); };
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => setBooks(+out.textContent + +b.dataset.step)));
+  document.querySelectorAll('[data-chips]').forEach(g => g.addEventListener('click', (e) => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    if (g.dataset.chips === 'books') return setBooks(+c.dataset.v);
+    g.querySelectorAll('.chip').forEach(x => x.classList.toggle('is-on', x === c));
+  }));
+
+  // ---------- Token table ----------
+  const T = [
+    ['--background', '#FAF8F5', '#141210', 'App background, paper'],
+    ['--foreground', '#221B16', '#ECE7DF', 'Body text, ink'],
+    ['--card', '#FEFEFD', '#1C1A17', 'Cards, list containers'],
+    ['--popover', '#FEFEFD', '#1F1C1A', 'Menus, dialogs, toasts'],
+    ['--primary', '#C14E25', '#E57343', 'Ember. CTAs, progress, active nav icon'],
+    ['--primary-foreground', '#FDFBF7', '#1B130E', 'Text on primary'],
+    ['--secondary', '#F0ECE5', '#292623', 'Secondary buttons, active nav row'],
+    ['--muted', '#F1EEE9', '#272421', 'Tracks, skeletons, empty heat cells'],
+    ['--muted-foreground', '#70655C', '#A89F94', 'Meta text, captions'],
+    ['--accent', '#E0EBE6', '#27342E', 'Sage. Finished badge, pace callout'],
+    ['--accent-foreground', '#28483B', '#BFD9CC', 'Text on accent'],
+    ['--destructive', '#C9312C', '#D65651', 'Errors, delete'],
+    ['--border', '#E5DFD7', '#34302D', 'Hairlines, dividers'],
+    ['--input', '#DCD5CB', '#3F3B36', 'Input and outline-button borders'],
+    ['--ring', '#C14E25', '#E57343', 'Focus ring'],
+    ['--streak', '#F36716', '#FA8C38', 'Flame, streak, filled stars'],
+    ['--success', '#347959', '#54B685', 'Goal met, on pace'],
+  ];
+  document.getElementById('tokenRows').innerHTML = T.map(([n, l, d, u]) => `<tr><td><code>${n}</code></td><td><span class="swatch" style="background:${l}"></span><code>${l}</code></td><td><span class="swatch" style="background:${d}"></span><code>${d}</code></td><td class="text-muted-foreground">${u}</td></tr>`).join('');
+
+  // ---------- Theme toggle ----------
+  const root = document.documentElement, btn = document.getElementById('themeToggle');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const icon = () => btn.querySelector('use').setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
+  try { const s = localStorage.getItem('folio-theme'); if (s) root.dataset.theme = s; } catch (e) {}
+  icon();
+  btn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('folio-theme', root.dataset.theme); } catch (e) {} icon(); });
+})();
+</script>

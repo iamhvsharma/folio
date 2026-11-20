@@ -1,0 +1,81 @@
+/* Folio design tokens - paste into app/globals.css (shadcn/ui, Tailwind v3).
+   Values are HSL channels so Tailwind can apply opacity: hsl(var(--primary) / 0.5). Hex in comments. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 97%; /* #FAF8F5 */
+    --foreground: 25 22% 11%; /* #221B16 */
+    --card: 42 45% 99.5%; /* #FEFEFD */
+    --card-foreground: 25 22% 11%; /* #221B16 */
+    --popover: 42 45% 99.5%; /* #FEFEFD */
+    --popover-foreground: 25 22% 11%; /* #221B16 */
+    --primary: 16 68% 45%; /* #C14E25 */
+    --primary-foreground: 40 60% 98%; /* #FDFBF7 */
+    --secondary: 36 26% 92%; /* #F0ECE5 */
+    --secondary-foreground: 25 20% 16%; /* #312721 */
+    --muted: 38 24% 93%; /* #F1EEE9 */
+    --muted-foreground: 28 10% 40%; /* #70655C */
+    --accent: 150 20% 90%; /* #E0EBE6 */
+    --accent-foreground: 155 28% 22%; /* #28483B */
+    --destructive: 2 64% 48%; /* #C9312C */
+    --destructive-foreground: 40 60% 98%; /* #FDFBF7 */
+    --border: 34 22% 87%; /* #E5DFD7 */
+    --input: 34 20% 83%; /* #DCD5CB */
+    --ring: 16 68% 45%; /* #C14E25 */
+    --streak: 22 90% 52%; /* #F36716 */
+    --success: 152 40% 34%; /* #347959 */
+    --radius: 0.75rem;
+    --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --shadow-color: 25 30% 20%;
+    --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 4px 16px -6px hsl(var(--shadow-color) / 0.10);
+    --shadow-cover: 0 1px 1px hsl(var(--shadow-color) / 0.18), 0 10px 24px -8px hsl(var(--shadow-color) / 0.35);
+    --shadow-pop: 0 12px 40px -12px hsl(var(--shadow-color) / 0.30);
+  }
+
+  .dark {
+    --background: 30 10% 7%; /* #141210 */
+    --foreground: 38 25% 90%; /* #ECE7DF */
+    --card: 30 9% 10%; /* #1C1A17 */
+    --card-foreground: 38 25% 90%; /* #ECE7DF */
+    --popover: 30 9% 11%; /* #1F1C1A */
+    --popover-foreground: 38 25% 90%; /* #ECE7DF */
+    --primary: 18 76% 58%; /* #E57343 */
+    --primary-foreground: 24 30% 8%; /* #1B130E */
+    --secondary: 30 8% 15%; /* #292623 */
+    --secondary-foreground: 38 20% 88%; /* #E7E2DA */
+    --muted: 30 8% 14%; /* #272421 */
+    --muted-foreground: 34 10% 62%; /* #A89F94 */
+    --accent: 152 14% 18%; /* #27342E */
+    --accent-foreground: 150 26% 80%; /* #BFD9CC */
+    --destructive: 2 62% 58%; /* #D65651 */
+    --destructive-foreground: 24 30% 8%; /* #1B130E */
+    --border: 30 8% 19%; /* #34302D */
+    --input: 30 8% 23%; /* #3F3B36 */
+    --ring: 18 76% 58%; /* #E57343 */
+    --streak: 26 95% 60%; /* #FA8C38 */
+    --success: 150 40% 52%; /* #54B685 */
+    --shadow-color: 0 0% 0%;
+    --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.4), 0 4px 16px -6px hsl(var(--shadow-color) / 0.5);
+    --shadow-cover: 0 1px 1px hsl(var(--shadow-color) / 0.5), 0 10px 24px -8px hsl(var(--shadow-color) / 0.7);
+    --shadow-pop: 0 12px 40px -12px hsl(var(--shadow-color) / 0.7);
+  }
+
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "ss01", "cv11"; }
+  h1, h2, h3, .font-serif { font-optical-sizing: auto; text-wrap: balance; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* tailwind.config.ts additions:
+   colors: background, foreground, card{,-foreground}, popover{,-foreground}, primary{,-foreground},
+           secondary{,-foreground}, muted{,-foreground}, accent{,-foreground}, destructive{,-foreground},
+           border, input, ring, streak, success  ->  "hsl(var(--<name>) / <alpha-value>)"
+   fontFamily: { serif: ["var(--font-serif)"], sans: ["var(--font-sans)"] }
+   borderRadius: { xl: "calc(var(--radius) + 4px)", lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" }
+   boxShadow: { card: "var(--shadow-card)", cover: "var(--shadow-cover)", pop: "var(--shadow-pop)" }
+   Fonts via next/font/google: Newsreader (opsz, 400/500/600, italic) and Geist (400/500/600). */
