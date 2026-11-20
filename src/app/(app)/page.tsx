@@ -16,6 +16,13 @@ export default function TodayPage() {
   );
 }
 
+function progressLine(b: { format: "paper" | "ebook" | "audio"; currentPage: number; progressTotal: number | null }) {
+  const left = b.progressTotal ? b.progressTotal - b.currentPage : null;
+  if (b.format === "ebook") return `${b.currentPage}% read`;
+  if (b.format === "audio") return `${b.currentPage} min listened${left !== null ? ` · ${left} min left` : ""}`;
+  return `Page ${b.currentPage}${b.progressTotal ? ` of ${b.progressTotal} · ${left} pages left` : ""}`;
+}
+
 function greeting(timeZone: string) {
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(new Date()));
   return hour < 5 ? "Reading late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -55,8 +62,9 @@ async function Today() {
               </p>
               {next ? (
                 <p className="mt-1 text-muted-foreground">
-                  Pick up <span className="text-foreground">{next.title}</span> at page {next.currentPage}.
-                  {left > 0 && pagesPerMinute > 0 && ` That's about ${Math.max(1, Math.round(left * pagesPerMinute))} pages.`}
+                  Pick up <span className="text-foreground">{next.title}</span>
+                  {next.format === "paper" ? ` at page ${next.currentPage}.` : next.format === "ebook" ? ` at ${next.currentPage}%.` : ` at minute ${next.currentPage}.`}
+                  {left > 0 && pagesPerMinute > 0 && next.format === "paper" && ` That's about ${Math.max(1, Math.round(left * pagesPerMinute))} pages.`}
                 </p>
               ) : (
                 <p className="mt-1 text-muted-foreground">Choose a book to start your first session.</p>
@@ -161,7 +169,7 @@ async function Today() {
           ) : (
             <div className="card divide-y divide-border">
               {o.reading.slice(0, 5).map((b) => {
-                const pct = b.pageCount ? Math.round((b.currentPage / b.pageCount) * 100) : null;
+                const pct = b.progressTotal ? Math.round((b.currentPage / b.progressTotal) * 100) : null;
                 return (
                   <div key={b.id} className="group flex items-center gap-4 p-4 hover:bg-secondary/40 md:gap-5">
                     <Link href={`/books/${b.id}`} className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
@@ -178,8 +186,7 @@ async function Today() {
                           </div>
                         )}
                         <p className="mt-1.5 text-[12px] text-muted-foreground tabular">
-                          Page {b.currentPage}
-                          {b.pageCount ? ` of ${b.pageCount} · ${b.pageCount - b.currentPage} pages left` : ""}
+                          {progressLine(b)}
                         </p>
                       </div>
                     </Link>

@@ -21,7 +21,7 @@ A calm, web-first reading tracker:
 
 ```bash
 createdb folio                                   # PostgreSQL 18 running locally
-echo "DATABASE_URL=postgres://$(whoami)@localhost:5432/folio" > .env.local
+cp .env.example .env.local                       # then fill in DATABASE_URL and BETTER_AUTH_SECRET
 npm install
 npm run db:migrate                               # apply drizzle/ migrations
 npm run dev                                      # http://localhost:3000
@@ -32,9 +32,20 @@ Scripts:
 - `npm run db:generate`: generate a new migration after you change `src/db/schema.ts`.
 - `npm run db:studio`: browse the data.
 
+## Features
+
+- **Accounts:** magic-link email sign-in (and Google when configured). A guest library merges into the account on first sign-in, and accounts can be deleted from Settings.
+- **Library:** shelves, collections (shareable), places (where each book lives), owned or borrowed flag, loans with due dates.
+- **Formats:** paper (pages), e-book (percent), audiobook (minutes). Stats convert e-book progress to pages and ignore audiobook minutes.
+- **Getting books in:** Open Library search with a Google Books fallback, ISBN search, barcode scan, curated reading lists, add by hand with a cover photo, Goodreads / StoryGraph CSV import, CSV export.
+- **Reading:** focus timer with count-up or countdown, daily and yearly goals, streaks, heatmap, finish-date prediction.
+- **Sharing:** public read-only links for a book or a collection; quotes as 1080×1350 image cards.
+- **Reminders:** email reading reminders on chosen days and times, plus loan-due reminders (`/api/cron/reminders`, every 15 minutes via `vercel.json`).
+- **Look:** light, dark or system theme, and 8 accent colors.
+
 ## How it works
 
-- **Identity (MVP):** `src/proxy.ts` gives each browser an anonymous `folio_uid` cookie. The user row is created on first request (`src/lib/user.ts`). Real accounts come in v1.1.
+- **Identity:** `src/proxy.ts` gives each browser an anonymous `folio_uid` cookie. With a Better Auth session, `getUser()` (`src/lib/user.ts`) uses the account's reader and merges the guest's data into it.
 - **Timezone:** the browser stores its timezone in a `folio_tz` cookie. The server groups reading days in that zone.
 - **Streak:** a day counts if it has at least one saved session of 1 minute or more. A streak runs back from today, or from yesterday if you haven't read yet today.
 - **Pace and finish date:** pages per day over the last 14 days, or since your first session on the book if that's more recent.

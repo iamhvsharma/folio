@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme (light / dark / system) before first paint.
-const themeScript = `try{var t=localStorage.getItem("folio-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("folio-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var a=localStorage.getItem("folio-accent");if(a)document.documentElement.dataset.accent=a}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheck, Flame, Minus, Pause, Play, Plus, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { Cover } from "@/components/cover";
@@ -10,9 +10,37 @@ import { Ring } from "@/components/ring";
 import { Sheet } from "@/components/ui";
 import { api } from "@/lib/client";
 
-type Book = { id: string; title: string; authors: string; coverUrl: string | null; currentPage: number; pageCount: number | null };
-// Wall-clock based so a refresh, sleep or background tab never loses time.
-type Clock = { startedAt: number; pausedTotal: number; pausedAt: number | null };
+type Book = { id: string; title: string; authors: string; coverUrl: string | null; currentPage: number; pageCount: number | null; format: "paper" | "ebook" | "audio" };
+// Wall-clock based so a refresh, sleep or background tab never loses time. `target` (ms) = countdown mode.
+type Clock = { startedAt: number; pausedTotal: number; pausedAt: number | null; target?: number | null; chimed?: boolean };
+
+const COUNTDOWNS = [10, 20, 30, 45, 60];
+
+/** A soft two-note chime via Web Audio — no asset needed. */
+function chime() {
+  try {
+    const ctx = new AudioContext();
+    [660, 880].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f;
+      o.type = "sine";
+      const t = ctx.currentTime + i * 0.35;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 1.3);
+    });
+  } catch {}
+}
+
+const UNIT_COPY = {
+  paper: { ask: "What page are you on now?", input: "Current page", got: "Pages", rate: "Pages/hr", from: "from p.", end: "You reached the last page." },
+  ebook: { ask: "How far are you now (%)?", input: "Percent read", got: "Percent", rate: "%/hr", from: "from", end: "You reached the end." },
+  audio: { ask: "Minutes listened so far?", input: "Minutes listened", got: "Minutes in", rate: "Speed", from: "from min", end: "You reached the end." },
+};
 type Result = { streak: number; firstToday: boolean; todayMinutes: number; goalMetNow: boolean; pagesRead: number; pagesLeft: number | null; reachedEnd: boolean };
 
 const key = (id: string) => `folio-session-${id}`;
@@ -50,6 +78,7 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
   const [endPage, setEndPage] = useState(book.currentPage);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const copy = UNIT_COPY[book.format];
 
   useEffect(() => {
     const c = load(book.id);
@@ -115,10 +144,29 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
   const minutes = Math.floor(ms / 60000);
   const goalMs = Math.max(dailyGoal - todayMinutes, 0) * 60000;
   const goalMet = ms >= goalMs;
+  const target = clock?.target ?? null;
+  const remaining = target ? target - ms : null;
+  const timeUp = remaining !== null && remaining <= 0;
+  const shown = remaining !== null && !timeUp ? remaining + 999 : ms; // countdown rounds up, like a kitchen timer
+
+  // Chime once when a countdown runs out; the flag is also saved so a reload doesn't chime again.
+  const chimedRef = useRef(false);
+  useEffect(() => {
+    if (timeUp && clock && !clock.chimed && !chimedRef.current) {
+      chimedRef.current = true;
+      chime();
+      persist(book.id, { ...clock, chimed: true });
+    }
+  }, [timeUp, clock, book.id]);
+
+  const setTarget = (min: number | null) => {
+    chimedRef.current = false;
+    update((c) => ({ ...c, target: min ? min * 60000 : null, chimed: false }));
+  };
 
   useEffect(() => {
-    document.title = clock ? `${fmt(ms)} · ${book.title}` : "Reading session · Folio";
-  }, [clock, ms, book.title]);
+    document.title = clock ? `${fmt(shown)} · ${book.title}` : "Reading session · Folio";
+  }, [clock, shown, book.title]);
 
   async function save() {
     setBusy(true);
@@ -129,7 +177,7 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
       setEnding(false);
       if (r.firstToday || r.goalMetNow || r.reachedEnd) setResult(r);
       else {
-        toast.success(`Saved: ${minutes} min, ${r.pagesRead} pages`);
+        toast.success(`Saved: ${minutes} min${book.format === "paper" ? `, ${r.pagesRead} pages` : ""}`);
         router.push(`/books/${book.id}`);
         router.refresh();
       }
@@ -171,7 +219,7 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
             {result.streak} {result.streak === 1 ? "day" : "days"}
           </p>
           <p className="mt-3 font-serif text-[20px] italic">
-            {result.reachedEnd ? "You reached the last page." : result.goalMetNow ? "Today's goal: done." : result.streak === 1 ? "Day one. The hardest one." : "Your streak keeps growing."}
+            {result.reachedEnd ? copy.end : result.goalMetNow ? "Today's goal: done." : result.streak === 1 ? "Day one. The hardest one." : "Your streak keeps growing."}
           </p>
           <p className="mt-2 text-muted-foreground">
             {result.todayMinutes} minutes today, {result.pagesRead} pages of {book.title}.
@@ -207,7 +255,8 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
           <div className="min-w-0">
             <p className="truncate text-[13px] font-medium">{book.title}</p>
             <p className="truncate text-[11.5px] text-muted-foreground">
-              {book.authors.split(",")[0]} · from p. {book.currentPage}
+              {book.authors.split(",")[0]} · {copy.from} {book.currentPage}
+              {book.format === "ebook" ? "%" : ""}
             </p>
           </div>
         </div>
@@ -220,20 +269,39 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
       <div className="flex flex-1 flex-col items-center justify-center px-4 pb-10 text-center">
         <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
           <span className="dot-live" data-paused={paused || undefined} />
-          {paused ? "Paused" : "Reading"}
-          {clock && ` · started ${new Date(clock.startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`}
+          {paused ? "Paused" : timeUp ? "Time's up" : target ? `${target / 60000}-minute timer` : "Reading"}
+          {clock && !target && ` · started ${new Date(clock.startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`}
         </p>
         <p className="mt-3 font-serif text-[88px] font-normal leading-none tracking-[-0.03em] tabular sm:text-[132px] md:text-[168px]" aria-live="off">
-          {clock ? fmt(ms) : "00:00"}
+          {clock ? fmt(shown) : "00:00"}
         </p>
         <p className="mt-4 max-w-sm text-muted-foreground">
-          {goalMs === 0
+          {timeUp
+            ? `That's your ${target! / 60000} minutes. Keep going, or end the session.`
+            : goalMs === 0
             ? "Today's goal is already done. Everything from here is extra."
             : goalMet
               ? `You passed today's ${dailyGoal} minutes. Everything from here is extra.`
               : `${Math.ceil((goalMs - ms) / 60000)} more minute${Math.ceil((goalMs - ms) / 60000) === 1 ? "" : "s"} to hit today's goal.`}
         </p>
-        <div className="mt-9 flex items-center gap-4">
+        <div className="mt-6 flex flex-wrap justify-center gap-1.5" role="radiogroup" aria-label="Timer mode">
+          <button type="button" role="radio" aria-checked={!target} className="chip h-8 px-3 text-[12.5px]" onClick={() => setTarget(null)}>
+            Count up
+          </button>
+          {COUNTDOWNS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={target === m * 60000}
+              className="chip h-8 px-3 text-[12.5px]"
+              onClick={() => setTarget(m)}
+            >
+              {m} min
+            </button>
+          ))}
+        </div>
+        <div className="mt-7 flex items-center gap-4">
           <button
             type="button"
             onClick={togglePause}
@@ -255,10 +323,10 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
       <Sheet open={ending} onClose={resume} labelledBy="end-title">
         <p className="label">Session complete</p>
         <h3 id="end-title" className="mt-1 font-serif text-[24px] leading-tight tracking-tight">
-          What page are you on now?
+          {copy.ask}
         </h3>
         <div className="mt-4 flex items-center gap-2">
-          <button type="button" className="btn btn-outline btn-icon" aria-label="One page back" onClick={() => setEndPage((p) => Math.max(0, p - 1))}>
+          <button type="button" className="btn btn-outline btn-icon" aria-label="One less" onClick={() => setEndPage((p) => Math.max(0, p - 1))}>
             <Minus className="h-4 w-4" />
           </button>
           <input
@@ -269,13 +337,13 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
             max={book.pageCount ?? undefined}
             value={endPage}
             onChange={(e) => setEndPage(Math.max(0, Number(e.target.value) || 0))}
-            aria-label="Current page"
+            aria-label={copy.input}
             autoFocus
           />
           <button
             type="button"
             className="btn btn-outline btn-icon"
-            aria-label="One page forward"
+            aria-label="One more"
             onClick={() => setEndPage((p) => (book.pageCount ? Math.min(book.pageCount, p + 1) : p + 1))}
           >
             <Plus className="h-4 w-4" />
@@ -287,12 +355,14 @@ export function SessionTimer({ book, todayMinutes, dailyGoal }: { book: Book; to
             <dd className="font-serif text-[22px] tabular">{minutes}</dd>
           </div>
           <div>
-            <dt className="text-[11.5px] text-muted-foreground">Pages</dt>
+            <dt className="text-[11.5px] text-muted-foreground">{copy.got}</dt>
             <dd className="font-serif text-[22px] tabular">{pages}</dd>
           </div>
           <div>
-            <dt className="text-[11.5px] text-muted-foreground">Pages/hr</dt>
-            <dd className="font-serif text-[22px] tabular">{minutes > 0 ? Math.round((pages / minutes) * 60) : "–"}</dd>
+            <dt className="text-[11.5px] text-muted-foreground">{copy.rate}</dt>
+            <dd className="font-serif text-[22px] tabular">
+              {minutes <= 0 ? "–" : book.format === "audio" ? `${(pages / minutes).toFixed(1)}×` : Math.round((pages / minutes) * 60)}
+            </dd>
           </div>
         </dl>
         {minutes < 1 && <p className="mt-3 text-[13px] text-muted-foreground">Sessions under a minute aren&apos;t saved. Keep going a little longer?</p>}

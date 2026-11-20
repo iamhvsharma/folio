@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { ChartColumn, Library, Search, Settings, Sun, UserRound } from "lucide-react";
+import { ChartColumn, Library, Search, Settings, Sun } from "lucide-react";
 
 const NAV = [
   { href: "/", label: "Today", Icon: Sun },
@@ -28,7 +28,7 @@ function Active({ render }: { render: (isActive: IsActive) => React.ReactNode })
   return render(activeFor(usePathname()));
 }
 
-export function Sidebar({ streakSlot }: { streakSlot: React.ReactNode }) {
+export function Sidebar({ streakSlot, accountSlot }: { streakSlot: React.ReactNode; accountSlot: React.ReactNode }) {
   return (
     <div className="flex h-full flex-col gap-0.5 p-3">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-6 pt-2">
@@ -56,15 +56,7 @@ export function Sidebar({ streakSlot }: { streakSlot: React.ReactNode }) {
         }
       />
       <div className="mt-auto">{streakSlot}</div>
-      <div className="mt-2 flex items-center gap-2.5 rounded-md px-2 py-2">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-accent-foreground">
-          <UserRound className="h-3.5 w-3.5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px]">Guest reader</span>
-          <span className="block truncate text-[11.5px] text-muted-foreground">Saved in this browser</span>
-        </span>
-      </div>
+      <div className="mt-2">{accountSlot}</div>
     </div>
   );
 }

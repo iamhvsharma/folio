@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { Cover } from "@/components/cover";
-import { getBookDetail } from "@/lib/queries";
+import { UNIT } from "@/lib/library";
+import { getBookDetail, getCollections, getLocations } from "@/lib/queries";
 import { SHELF_LABEL } from "@/lib/shelf";
 import { dayKey, formatDay, formatMinutes } from "@/lib/stats";
 import { getUser } from "@/lib/user";
 import { NotesPanel, ProgressCard, RatingPicker, StatusMenu } from "./book-client";
+import { BookDetails, LoansPanel } from "./book-extras";
 
 export default function BookPage({ params, searchParams }: PageProps<"/books/[id]">) {
   return (
@@ -23,6 +25,10 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
   const detail = /^[0-9a-f-]{36}$/i.test(id) ? await getBookDetail(user, id) : null;
   if (!detail) notFound();
   const { item: b, sessions, notes, pace } = detail;
+  const [allCollections, locations] = await Promise.all([getCollections(user.id), getLocations(user.id)]);
+  const unit = UNIT[b.format];
+  const range = (a: number, z: number) => (b.format === "paper" ? `pp. ${a}–${z}` : b.format === "ebook" ? `${a}–${z}%` : `${a}–${z} min`);
+  const gain = (n: number) => (b.format === "paper" ? `+${n} pp` : b.format === "ebook" ? `+${n}%` : `+${n} min`);
   const totalMinutes = sessions.reduce((s, x) => s + x.minutes, 0);
   const fmtDate = (d: Date) => formatDay(dayKey(d, user.timeZone), { month: "short", day: "numeric", year: "numeric" });
 
@@ -41,7 +47,8 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
       </nav>
 
       <div className="mt-6 grid gap-8 md:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)] xl:gap-12">
-        <div className="flex flex-col gap-5">
+        {/* On phones this column dissolves into the grid so the details panel can drop below progress. */}
+        <div className="flex flex-col gap-5 max-md:contents">
           <div className="flex items-end gap-5 md:block">
             <Cover title={b.title} authors={b.authors} coverUrl={b.coverUrl} className="w-32 md:w-full" />
             <div className="min-w-0 md:hidden">
@@ -83,6 +90,21 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
               </div>
             )}
           </dl>
+          <div className="max-md:order-last">
+          <BookDetails
+            id={b.id}
+            title={b.title}
+            format={b.format}
+            total={b.total}
+            pageCount={b.pageCount}
+            owned={b.owned}
+            location={b.location}
+            shareToken={b.shareToken}
+            collections={allCollections.map((c) => ({ id: c.id, name: c.name }))}
+            memberOf={detail.collectionIds}
+            locations={locations}
+          />
+          </div>
         </div>
 
         <div className="min-w-0">
@@ -96,7 +118,8 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
               id={b.id}
               status={b.status}
               currentPage={b.currentPage}
-              pageCount={b.pageCount}
+              total={b.progressTotal}
+              format={b.format}
               openLog={sp.log === "1"}
             />
             {b.status === "reading" && (
@@ -106,12 +129,16 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
                   {pace.finishDay ? (
                     <>
                       <span className="font-medium">At your pace, you&apos;ll finish by {formatDay(pace.finishDay)}.</span>{" "}
-                      <span className="opacity-80">Based on about {Math.max(1, Math.round(pace.pagesPerDay))} pages a day recently.</span>
+                      <span className="opacity-80">
+                        Based on about {Math.max(1, Math.round(pace.pagesPerDay))} {unit.plural} a day recently.
+                      </span>
                     </>
-                  ) : b.pageCount ? (
+                  ) : b.progressTotal ? (
                     <span>Log a session or two and Folio will predict your finish date.</span>
+                  ) : b.format === "audio" ? (
+                    <span>Add the audiobook&apos;s length below and Folio will predict your finish date.</span>
                   ) : (
-                    <span>This edition has no page count, so there&apos;s no finish date yet.</span>
+                    <span>This edition has no page count. Add it below to get a finish date.</span>
                   )}
                 </p>
               </div>
@@ -137,11 +164,9 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
                   {sessions.slice(0, 12).map((s) => (
                     <li key={s.id} className="flex items-center gap-3 px-4 py-3">
                       <span className="w-24 shrink-0 text-muted-foreground">{formatDay(dayKey(s.startedAt, user.timeZone))}</span>
-                      <span className="flex-1 tabular">
-                        pp. {s.startPage}–{s.endPage}
-                      </span>
+                      <span className="flex-1 tabular">{range(s.startPage, s.endPage)}</span>
                       <span className="tabular">{formatMinutes(s.minutes)}</span>
-                      <span className="w-16 text-right text-muted-foreground tabular">+{Math.max(s.endPage - s.startPage, 0)} pp</span>
+                      <span className="w-16 text-right text-muted-foreground tabular">{gain(Math.max(s.endPage - s.startPage, 0))}</span>
                     </li>
                   ))}
                 </ul>
@@ -153,6 +178,11 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
               notes={notes.map((n) => ({ id: n.id, kind: n.kind, body: n.body, page: n.page, date: formatDay(dayKey(n.createdAt, user.timeZone), { month: "short", day: "numeric" }) }))}
             />
           </div>
+          <LoansPanel
+            userBookId={b.id}
+            today={dayKey(new Date(), user.timeZone)}
+            loans={detail.loans.map((l) => ({ id: l.id, direction: l.direction, person: l.person, startedOn: l.startedOn, dueOn: l.dueOn, returnedOn: l.returnedOn }))}
+          />
         </div>
       </div>
     </div>

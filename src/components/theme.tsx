@@ -70,3 +70,52 @@ export function TimeZoneSync() {
   }, [router]);
   return null;
 }
+
+export const ACCENTS = [
+  { id: "ember", label: "Ember", swatch: "#C14E25" },
+  { id: "ocean", label: "Ocean", swatch: "#1F6FA3" },
+  { id: "forest", label: "Forest", swatch: "#2C7553" },
+  { id: "plum", label: "Plum", swatch: "#7D4590" },
+  { id: "rose", label: "Rose", swatch: "#C23A5C" },
+  { id: "gold", label: "Gold", swatch: "#AF7413" },
+  { id: "indigo", label: "Indigo", swatch: "#4050BF" },
+  { id: "ink", label: "Ink", swatch: "#3D352E" },
+] as const;
+
+export function AccentPicker() {
+  const [accent, setAccent] = useState<string | null>(null);
+  useEffect(() => {
+    let saved = "ember";
+    try {
+      saved = localStorage.getItem("folio-accent") || "ember";
+    } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is browser-only; read after hydration
+    setAccent(saved);
+  }, []);
+
+  const choose = (id: string) => {
+    setAccent(id);
+    try {
+      localStorage.setItem("folio-accent", id);
+    } catch {}
+    document.documentElement.setAttribute("data-accent", id);
+  };
+
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Accent color">
+      {ACCENTS.map((a) => (
+        <button
+          key={a.id}
+          type="button"
+          role="radio"
+          aria-checked={accent === a.id}
+          aria-label={a.label}
+          title={a.label}
+          onClick={() => choose(a.id)}
+          className={`grid h-9 w-9 place-items-center rounded-full ring-offset-2 ring-offset-card transition ${accent === a.id ? "ring-2 ring-foreground" : "hover:scale-110"}`}
+          style={{ background: a.swatch }}
+        />
+      ))}
+    </div>
+  );
+}

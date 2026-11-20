@@ -8,6 +8,20 @@
       "when": 1795182028861,
       "tag": "0000_orange_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795185010205,
+      "tag": "0001_quiet_taskmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795185908217,
+      "tag": "0002_ancient_maddog",
+      "breakpoints": true
     }
   ]
 }

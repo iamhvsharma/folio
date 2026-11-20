@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { body, HttpError, route } from "@/lib/api";
+import { body, route } from "@/lib/api";
+import { effectiveTotal, findOwnedBook } from "@/lib/library";
 import { getDaily } from "@/lib/queries";
 import { shelfTransition } from "@/lib/shelf";
 import { currentStreak, dayKey } from "@/lib/stats";
@@ -18,14 +19,8 @@ export const POST = route(async (req: Request) => {
   const user = await getUser();
   const input = await body(req, NewSession);
 
-  const [row] = await db
-    .select({ ub: schema.userBooks, pageCount: schema.books.pageCount })
-    .from(schema.userBooks)
-    .innerJoin(schema.books, eq(schema.books.id, schema.userBooks.bookId))
-    .where(and(eq(schema.userBooks.id, input.userBookId), eq(schema.userBooks.userId, user.id)));
-  if (!row) throw new HttpError(404, "Book not found");
-
-  const { ub, pageCount } = row;
+  const { ub, pageCount: catalogPages } = await findOwnedBook(user.id, input.userBookId);
+  const pageCount = effectiveTotal(ub.format, ub.total, catalogPages); // total in the book's own unit
   const endPage = pageCount ? Math.min(input.endPage, pageCount) : input.endPage;
   const endedAt = new Date();
   const startedAt = new Date(endedAt.getTime() - input.minutes * 60_000);
@@ -41,6 +36,7 @@ export const POST = route(async (req: Request) => {
       startedAt,
       endedAt,
       minutes: input.minutes,
+      format: ub.format,
       startPage: ub.currentPage,
       endPage,
     });
