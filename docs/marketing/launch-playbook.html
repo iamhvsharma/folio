@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Folio Launch Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF8F4; --paper: #F2EDE5; --ink: #221B16; --muted: #6F6458; --line: #E6DFD4; --card: #FFFEFC;
+    --terra: #C2532E; --terra-soft: #F6E3D8; --sage: #E3EDE7; --sage-ink: #2A4A3D; --flame: #F2782A;
+    --sky: #E4ECF5; --sky-ink: #2B4A6B; --gold: #F7EBCB; --gold-ink: #6B5016;
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 15mm 15mm 17mm; }
+  @page cover { margin: 0; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Geist", system-ui, sans-serif; font-size: 9.2pt; line-height: 1.48; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3, .serif { font-family: "Newsreader", Georgia, serif; font-weight: 500; letter-spacing: -0.01em; }
+  h1 { font-size: 30pt; line-height: 1.05; margin: 2mm 0 3mm; }
+  h2 { font-size: 15pt; margin: 5.5mm 0 2mm; }
+  h2, h3, .tier, .threadhead { break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 0 0 2.4mm; padding-left: 4.5mm; }
+  li { margin-bottom: 1mm; }
+  strong { font-weight: 600; }
+  em { font-family: "Newsreader", Georgia, serif; font-size: 1.08em; }
+  a { color: var(--terra); text-decoration: none; }
+
+  section { break-before: page; }
+  section.nobreak { break-before: auto; }
+  .eyebrow { font-size: 7.6pt; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--terra); }
+  .lede { font-size: 11pt; color: var(--muted); max-width: 150mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.3pt; }
+  .ph { background: var(--terra-soft); color: var(--terra); border-radius: 3px; padding: 0 1.2mm; font-weight: 600; font-size: 0.92em; white-space: nowrap; }
+  .keep { break-inside: avoid; }
+
+  /* Cover */
+  .cover { page: cover; height: 297mm; width: 210mm; background: var(--bg); position: relative; overflow: hidden; padding: 24mm 20mm; break-before: auto; }
+  .cover .logo { display: flex; align-items: center; gap: 3mm; }
+  .cover .mark { width: 11mm; height: 11mm; border-radius: 2.5mm; background: var(--terra); color: #FFF8F2; display: grid; place-items: center; font-family: "Newsreader", serif; font-style: italic; font-size: 20pt; line-height: 1; }
+  .cover .word { font-family: "Newsreader", serif; font-size: 20pt; font-weight: 500; }
+  .cover h1 { font-size: 54pt; line-height: 0.98; margin: 52mm 0 6mm; max-width: 150mm; }
+  .cover h1 i { color: var(--terra); }
+  .cover .sub { font-size: 13pt; color: var(--muted); max-width: 135mm; }
+  .ring { position: absolute; right: -38mm; top: 40mm; width: 150mm; height: 150mm; border-radius: 50%; border: 15mm solid var(--terra); opacity: 0.12; }
+  .ring2 { position: absolute; right: 2mm; top: 80mm; width: 70mm; height: 70mm; border-radius: 50%; border: 6mm solid var(--flame); opacity: 0.18; }
+  .cover .meta { position: absolute; left: 20mm; right: 20mm; bottom: 22mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; border-top: 0.3mm solid var(--line); padding-top: 6mm; }
+  .cover .meta b { display: block; font-family: "Newsreader", serif; font-size: 13pt; font-weight: 500; }
+  .cover .meta span { font-size: 8pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Building blocks */
+  .card { background: var(--card); border: 0.3mm solid var(--line); border-radius: 3mm; padding: 3.8mm 4.5mm; break-inside: avoid; }
+  .tint { background: var(--bg); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .stat b { display: block; font-family: "Newsreader", serif; font-size: 22pt; font-weight: 500; line-height: 1.1; }
+  .stat span { font-size: 8pt; color: var(--muted); }
+  .pill { display: inline-block; font-size: 7.4pt; font-weight: 600; border-radius: 10mm; padding: 0.4mm 2.2mm; margin: 0 1mm 1mm 0; white-space: nowrap; }
+  .p-terra { background: var(--terra-soft); color: var(--terra); }
+  .p-sage { background: var(--sage); color: var(--sage-ink); }
+  .p-sky { background: var(--sky); color: var(--sky-ink); }
+  .p-gold { background: var(--gold); color: var(--gold-ink); }
+  .p-ink { background: var(--ink); color: #FFF8F2; }
+  .quote { font-family: "Newsreader", serif; font-size: 17pt; line-height: 1.25; border-left: 1.2mm solid var(--terra); padding: 1mm 0 1mm 5mm; margin: 4mm 0 5mm; }
+  .callout { background: var(--terra-soft); border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 3mm 0; break-inside: avoid; }
+  .callout.sage { background: var(--sage); }
+  .callout.gold { background: var(--gold); }
+  .callout b:first-child { display: block; margin-bottom: 0.8mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.6pt; }
+  th { text-align: left; font-size: 7.2pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 0.4mm solid var(--ink); padding: 1.6mm 2mm; }
+  td { border-bottom: 0.25mm solid var(--line); padding: 1.5mm 2mm; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.n { white-space: nowrap; font-weight: 600; }
+  .tier { font-family: "Newsreader", serif; font-size: 13pt; margin: 5mm 0 1mm; display: flex; align-items: baseline; gap: 3mm; }
+  .tier small { font-family: "Geist", sans-serif; font-size: 8pt; color: var(--muted); }
+
+  /* Calendar */
+  .day { display: grid; grid-template-columns: 24mm 1fr; gap: 4mm; border-bottom: 0.25mm solid var(--line); padding: 2.4mm 0; break-inside: avoid; }
+  .day .d b { display: block; font-family: "Newsreader", serif; font-size: 12.5pt; font-weight: 500; line-height: 1.1; }
+  .day .d span { font-size: 7.6pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .day.big { background: var(--terra-soft); border-radius: 3mm; padding: 3mm; border: 0; margin: 1.5mm 0; }
+  .day ul { margin: 0; }
+  .day li { margin-bottom: 0.6mm; }
+
+  /* Tweets */
+  .thread { break-inside: auto; margin-top: 2mm; }
+  .tw { background: var(--card); border: 0.3mm solid var(--line); border-radius: 3mm; padding: 2.6mm 4mm 2.6mm 13mm; margin-bottom: 1.8mm; position: relative; break-inside: avoid; white-space: pre-line; font-size: 9.2pt; line-height: 1.45; }
+  .tw::before { content: attr(data-n); position: absolute; left: 3.5mm; top: 3mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--paper); color: var(--muted); font-size: 7pt; font-weight: 600; display: grid; place-items: center; }
+  .tw.hook { border-color: var(--terra); background: #FFFAF6; }
+  .tw .img { display: block; margin-top: 1.5mm; font-size: 7.6pt; color: var(--sky-ink); font-weight: 600; }
+  .threadhead { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; margin-top: 6mm; break-after: avoid; }
+  .threadhead h3 { margin: 0; }
+  .post { background: var(--card); border: 0.3mm solid var(--line); border-radius: 3mm; padding: 4mm 5mm; white-space: pre-line; font-size: 9pt; line-height: 1.5; margin: 2mm 0 3mm; break-inside: avoid; }
+  .post .t { font-weight: 600; display: block; margin-bottom: 1mm; white-space: normal; }
+
+  /* Design kit */
+  .sw { border-radius: 3mm; height: 22mm; padding: 3mm; display: flex; flex-direction: column; justify-content: flex-end; font-size: 7.6pt; border: 0.3mm solid var(--line); }
+  .sw b { font-size: 8.6pt; }
+  .mock { border-radius: 3mm; border: 0.3mm solid var(--line); overflow: hidden; break-inside: avoid; }
+  .frame { aspect-ratio: 1270 / 760; background: var(--bg); position: relative; padding: 5mm; overflow: hidden; }
+  .frame h4 { font-family: "Newsreader", serif; font-weight: 500; font-size: 15pt; line-height: 1.05; margin: 0; max-width: 55%; }
+  .frame h4 i { color: var(--terra); }
+  .frame .phone { position: absolute; right: 6mm; top: 5mm; bottom: -8mm; width: 30%; background: var(--card); border: 0.4mm solid var(--line); border-radius: 4mm; box-shadow: 0 2mm 6mm rgba(34,27,22,0.10); padding: 3mm; }
+  .frame .r { width: 16mm; height: 16mm; border-radius: 50%; border: 2.2mm solid var(--terra); margin: 1mm auto 2mm; }
+  .frame .l { height: 1.4mm; border-radius: 1mm; background: var(--paper); margin: 1.2mm 0; }
+  .frame .l.t { background: var(--terra); width: 60%; }
+  .frame .cap { position: absolute; left: 5mm; bottom: 4mm; font-size: 7pt; color: var(--muted); }
+  .mock .lbl { padding: 2mm 3mm; font-size: 7.6pt; color: var(--muted); border-top: 0.3mm solid var(--line); background: var(--card); }
+  .toc { columns: 2; column-gap: 8mm; }
+  .toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 1.8mm 0; border-bottom: 0.25mm solid var(--line); }
+  .toc b { font-family: "Newsreader", serif; color: var(--terra); font-weight: 500; width: 7mm; }
+  .check li { list-style: none; position: relative; padding-left: 1mm; }
+  .check li::before { content: ""; position: absolute; left: -4.5mm; top: 1.2mm; width: 2.6mm; height: 2.6mm; border: 0.35mm solid var(--muted); border-radius: 0.6mm; }
+  .check { padding-left: 5.5mm; }
+  .hr { border-top: 0.3mm solid var(--line); margin: 5mm 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ COVER ═══════════════════════════ -->
+<div class="cover">
+  <div class="ring"></div><div class="ring2"></div>
+  <div class="logo"><div class="mark">f</div><div class="word">Folio</div></div>
+  <div class="eyebrow" style="margin-top:46mm">Launch &amp; marketing playbook</div>
+  <h1 style="margin-top:4mm">Get people <i>reading</i>, then get them talking.</h1>
+  <p class="sub">The 14-day plan to launch Folio on every platform worth your time, with positioning, a design kit, a day-by-day calendar and ready-to-post copy for X, LinkedIn, Reddit, Hacker News, Product Hunt and more.</p>
+  <div class="meta">
+    <div><span>Window</span><b>Mon 23 Nov to Sun 6 Dec 2026</b></div>
+    <div><span>Budget</span><b>₹0 · free tiers only</b></div>
+    <div><span>Goal</span><b>200 real readers, honest feedback</b></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ HOW TO USE ═══════════════════════════ -->
+<section style="break-before:page">
+  <div class="eyebrow">Start here</div>
+  <h1>How to use this playbook</h1>
+  <p class="lede">This is a working document, not a brochure. Every post in it is ready to copy, every day has a job, and the targets are set so that after 14 days you know whether Folio solves a real problem.</p>
+
+  <div class="grid3" style="margin-top:6mm">
+    <div class="card"><span class="pill p-terra">Read once</span><h3>Sections 1–3</h3><p class="small muted">Positioning, goals, and where to launch. Agree on the one-liner before you post anything.</p></div>
+    <div class="card"><span class="pill p-sage">Hand to design</span><h3>Section 4</h3><p class="small muted">Palette, type, asset sizes and the screenshot shot list. Everything a designer needs in one place.</p></div>
+    <div class="card"><span class="pill p-sky">Use daily</span><h3>Sections 5–9</h3><p class="small muted">The calendar, threads, platform copy and reply templates. Open it every morning and do the day.</p></div>
+  </div>
+
+  <div class="callout gold"><b>Placeholders to fill in before posting</b><span class="ph">[link]</span> your production URL (add <code>?ref=</code> per channel, see Section 2) · <span class="ph">[PH link]</span> Product Hunt page · <span class="ph">[handle]</span> your X handle · <span class="ph">[n]</span> live numbers from <code>/admin</code>.</div>
+
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><b>1</b>Positioning &amp; messaging</div>
+    <div><b>2</b>Goals, metrics &amp; tracking</div>
+    <div><b>3</b>Where to launch: every platform, ranked</div>
+    <div><b>4</b>Design kit &amp; asset specs</div>
+    <div><b>5</b>The 14-day calendar</div>
+    <div><b>6</b>Launch day, hour by hour</div>
+    <div><b>7</b>X (Twitter) threads &amp; tweet bank</div>
+    <div><b>8</b>Copy for every other text platform</div>
+    <div><b>9</b>Engagement rules &amp; reply templates</div>
+    <div><b>10</b>Checklists &amp; decision rules</div>
+  </div>
+
+  <h2>The plan on one page</h2>
+  <table>
+    <tr><th style="width:24%">Phase</th><th style="width:22%">Dates</th><th>What happens</th></tr>
+    <tr><td class="n">0 · Prep</td><td>Sat 21 – Sun 22 Nov</td><td>Deploy to production, claim handles, make assets, put Folio in front of 5–10 friends and fix what breaks.</td></tr>
+    <tr><td class="n">1 · Warm-up</td><td>Mon 23 – Sun 29 Nov</td><td>Build in public on X, LinkedIn, Bluesky and Threads. Launch on Peerlist, submit to directories, post value-first on Reddit and Indie Hackers. Collect the first 50 readers and their feedback.</td></tr>
+    <tr><td class="n">2 · Launch</td><td>Mon 30 Nov – Wed 2 Dec</td><td><strong>Product Hunt on Tue 1 Dec</strong> and <strong>Show HN on Wed 2 Dec</strong>. All hands on replies.</td></tr>
+    <tr><td class="n">3 · Ride the wave</td><td>Thu 3 – Sun 6 Dec</td><td>"Reading Wrapped" campaign during year-end Wrapped season, user stories, and an honest numbers thread. Decide what to double down on.</td></tr>
+  </table>
+
+  
+</section>
+
+<!-- ═══════════════════════════ 1 POSITIONING ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">01 · Positioning &amp; messaging</div>
+  <h1>One sentence, said everywhere</h1>
+  <div class="quote">Folio is the free reading-habit app that gets you reading 20 minutes a day, with a plan, streaks that forgive you, and friends who notice.</div>
+  <p class="muted small">This is a draft. If you pick a narrower audience (say, students in India or non-fiction readers), rewrite this line first and let everything else follow it.</p>
+
+  <div class="grid2" style="margin-top:4mm">
+    <div class="card">
+      <span class="pill p-terra">The problem</span>
+      <p style="margin-top:2mm">People buy books and don't read them. They want the habit back, but phones win the evening. Most reading apps are <strong>catalogs and logbooks</strong>: they record what you've read, but they don't get you reading.</p>
+    </div>
+    <div class="card">
+      <span class="pill p-sage">Who it's for (primary)</span>
+      <p style="margin-top:2mm"><strong>"Lapsed readers"</strong>, aged roughly 20–35: students and young professionals who used to read a lot, set a goal every January, and drop it by March. They're comfortable online, competitive with friends, and they like streaks (Duolingo, GitHub, Strava).</p>
+    </div>
+  </div>
+
+  <h2>Four message pillars</h2>
+  <p class="muted">Every post should land on at least one of these. Each pillar maps to real features, so nothing is vapourware.</p>
+  <table>
+    <tr><th style="width:20%">Pillar</th><th style="width:34%">The promise</th><th>Proof inside Folio</th></tr>
+    <tr><td class="n">1 · A daily habit</td><td>"Open the book, not the app store."</td><td>Daily minutes goal and progress ring, focus timer with in-browser soundscapes (rain, café, fireplace), finish-by dates that turn into "24 pages today", reminders by push or email.</td></tr>
+    <tr><td class="n">2 · Forgiving streaks</td><td>"Miss a day without losing everything."</td><td>Rest days you choose, a freeze earned for every 7-day streak (bank up to 2), spent automatically on a missed day.</td></tr>
+    <tr><td class="n">3 · Reading with friends</td><td>"Your friends will notice."</td><td>Follow readers, an activity feed with reactions, a weekly league (friends or everyone), nudges for friends who haven't read today, buddy-read challenges, invite links.</td></tr>
+    <tr><td class="n">4 · It's fun</td><td>"Progress you can feel."</td><td>22 badges (Night owl, Marathon, Century day…), levels from <em>Fresh Ink</em> to <em>Librarian of Alexandria</em>, 3 new quests each week, a "Finished!" moment, Reading Wrapped.</td></tr>
+  </table>
+
+  <div class="keep"><h2>Why someone switches (or adds Folio)</h2>
+  <div class="grid4">
+    <div class="card tint"><b>No signup to start</b><p class="small muted" style="margin:1mm 0 0">Guest mode. Sign up later and the library comes with you.</p></div>
+    <div class="card tint"><b>Free, on the web</b><p class="small muted" style="margin:1mm 0 0">Any phone or laptop. Installs like an app (PWA).</p></div>
+    <div class="card tint"><b>Bring your history</b><p class="small muted" style="margin:1mm 0 0">Goodreads / StoryGraph CSV import and Kindle highlights.</p></div>
+    <div class="card tint"><b>Built for doing</b><p class="small muted" style="margin:1mm 0 0">Timer, plan and streaks first; catalog second.</p></div>
+  </div></div>
+
+  <h2>Voice</h2>
+  <div class="grid2">
+    <div class="card"><b>Sound like</b><ul class="small" style="margin-top:1.5mm"><li>A friend who reads, not a productivity guru</li><li>Warm, calm, a little witty ("Fresh Ink" is a level name)</li><li>Specific: "20 minutes", "a freeze every 7 days", not "unlock your potential"</li><li>Honest about being early: "I built this, it's new, tell me what's broken"</li></ul></div>
+    <div class="card"><b>Never</b><ul class="small" style="margin-top:1.5mm"><li>Trash other apps by name. Say "most trackers", and suggest using Folio <em>alongside</em> Goodreads</li><li>Ask for upvotes (Product Hunt and HN penalise it)</li><li>Use hustle-culture words: "crush", "10x", "grind"</li><li>Promise AI. It's future scope; don't sell it yet</li></ul></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 2 GOALS ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">02 · Goals, metrics &amp; tracking</div>
+  <h1>What "it worked" means</h1>
+  <p class="lede">The goal of these two weeks isn't vanity numbers. It's to find out whether people who try Folio read more. Signups are the input; retention is the answer.</p>
+
+  <div class="grid4" style="margin-top:5mm">
+    <div class="card stat"><b>1,500</b><span>visitors from all channels</span></div>
+    <div class="card stat"><b>200</b><span>readers who log ≥1 session</span></div>
+    <div class="card stat"><b>25%</b><span>D7 retention (read again ≥7 days later)</span></div>
+    <div class="card stat"><b>30</b><span>written feedback messages</span></div>
+  </div>
+  <p class="small muted" style="margin-top:2mm">Suggested targets for a ₹0 launch. Stretch goals: Product Hunt top 10 of the day, Show HN front page, 50 public profiles, 20 invite-link signups.</p>
+
+  <h2>Where to read the numbers</h2>
+  <table>
+    <tr><th style="width:26%">Question</th><th style="width:24%">Where</th><th>Metric</th></tr>
+    <tr><td>Are people showing up?</td><td><code>/admin</code> → Readers</td><td>New readers per day (note: includes bounces and bots)</td></tr>
+    <tr><td>Do they get started?</td><td><code>/admin</code> → Activation</td><td>% who onboard, add a book <em>and</em> log a session within a day</td></tr>
+    <tr><td>Do they come back?</td><td><code>/admin</code> → Retention</td><td>D1 / D7 / D30 by first-read week</td></tr>
+    <tr><td>Do they read more?</td><td><code>/admin</code> → Reading more?</td><td>Reading days and minutes per active reader, per week</td></tr>
+    <tr><td>Is social working?</td><td><code>/admin</code> → Social</td><td>% public, % following someone, invited, nudges, reactions</td></tr>
+    <tr><td>Which channel worked?</td><td>PostHog (free)</td><td>Visitors and signups by <code>ref</code>. Requires <code>NEXT_PUBLIC_POSTHOG_KEY</code></td></tr>
+    <tr><td>What do they think?</td><td><code>/admin</code> → Feedback</td><td>Mood and messages from the in-app Feedback button</td></tr>
+  </table>
+
+  <h2>Tag every link</h2>
+  <p>Add <code>?ref=</code> to every link you post so PostHog can tell channels apart. Keep the codes short and consistent:</p>
+  <table>
+    <tr><th>Channel</th><th>Code</th><th>Channel</th><th>Code</th><th>Channel</th><th>Code</th></tr>
+    <tr><td>Product Hunt</td><td><code>ph</code></td><td>X / Twitter</td><td><code>x</code></td><td>LinkedIn</td><td><code>li</code></td></tr>
+    <tr><td>Hacker News</td><td><code>hn</code></td><td>Reddit (per sub)</td><td><code>rd-sideproject</code></td><td>Peerlist</td><td><code>pl</code></td></tr>
+    <tr><td>Bluesky</td><td><code>bsky</code></td><td>Threads</td><td><code>th</code></td><td>Mastodon</td><td><code>mstdn</code></td></tr>
+    <tr><td>Indie Hackers</td><td><code>ih</code></td><td>Dev.to / Hashnode</td><td><code>dev</code></td><td>Directories</td><td><code>dir-uneed</code> etc.</td></tr>
+    <tr><td>WhatsApp / Telegram</td><td><code>wa</code></td><td>Quora</td><td><code>qa</code></td><td>Invite links</td><td>built in</td></tr>
+  </table>
+  <div class="callout sage"><b>Daily ritual (10 minutes, every night)</b>Open <code>/admin</code>, write down new readers, activation and feedback in a notes doc, and note which posts went out that day. On Day 14 this log is your launch retrospective and your "honest numbers" thread.</div>
+</section>
+
+<!-- ═══════════════════════════ 3 PLATFORMS ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">03 · Where to launch</div>
+  <h1>Every platform, ranked</h1>
+  <p class="lede">Not every platform deserves equal effort. Tier 1 can bring hundreds of readers in a day. Tier 4 is slow but brings the most loyal users. All are free.</p>
+
+  <div class="tier">Tier 1 · Launch events <small>Big, one-shot spikes. Prepare properly.</small></div>
+  <table>
+    <tr><th style="width:17%">Platform</th><th style="width:24%">Audience</th><th style="width:16%">When (IST)</th><th>How to win · rules</th></tr>
+    <tr><td class="n">Product Hunt</td><td>Makers, early adopters, tech-curious readers</td><td>Tue 1 Dec, 1:31 PM (12:01 AM PT)</td><td>Day runs for 24 h on Pacific time. Strong gallery, a personal maker comment, replies within minutes. Tell supporters it's live; never ask for upvotes. Avoid Thanksgiving week for launch day.</td></tr>
+    <tr><td class="n">Hacker News (Show HN)</td><td>Developers, skeptical and very high-volume</td><td>Wed 2 Dec, 6:30–8:00 PM (morning US East)</td><td>Title "Show HN: …", link straight to the app (it works without signup, which HN loves), add a humble first comment about the stack and the free-tier tricks. One shot; don't repost the same week.</td></tr>
+    <tr><td class="n">Peerlist Launchpad</td><td>Indian &amp; global builders</td><td>Mon 23 Nov (weekly launches start Mondays)</td><td>A friendly community and a good warm-up before Product Hunt. Complete your Peerlist profile and project page first.</td></tr>
+  </table>
+
+  <div class="tier">Tier 2 · Text social (always-on) <small>Daily presence. Where the threads live.</small></div>
+  <table>
+    <tr><th style="width:17%">Platform</th><th style="width:24%">Audience</th><th style="width:16%">Cadence</th><th>How to win</th></tr>
+    <tr><td class="n">X (Twitter)</td><td>Build-in-public, indie makers, #BookTwitter</td><td>1 thread every 2 days + 1–2 single posts daily</td><td>Hook in the first line, a screenshot in tweet 1 or 2, link in the last tweet (or a reply). Spend 30 min a day replying to bigger accounts in books, productivity and indie hacking.</td></tr>
+    <tr><td class="n">LinkedIn</td><td>Professionals, Indian tech network, recruiters</td><td>3 posts in 14 days</td><td>Story-first, short lines, no link in the post body (put it in the first comment). Tag nobody unless they're involved.</td></tr>
+    <tr><td class="n">Bluesky</td><td>Very active book community (#booksky)</td><td>Daily cross-post, adapted</td><td>Books-first tone, fewer "startup" words. Join book feeds and reply genuinely.</td></tr>
+    <tr><td class="n">Threads</td><td>Broad, casual, bookish Instagram crossover</td><td>Daily cross-post</td><td>Shorter, warmer, more emoji. Questions do well ("What's on your nightstand?").</td></tr>
+    <tr><td class="n">Mastodon</td><td>#bookstodon, privacy-minded, open-web fans</td><td>3–4 posts</td><td>Use hashtags (they're how discovery works there), highlight "no signup, no tracking ads".</td></tr>
+    <tr><td class="n">Indie Hackers</td><td>Bootstrapped founders</td><td>2 posts</td><td>A transparent build and launch story with numbers. Ask for feedback, not signups.</td></tr>
+    <tr><td class="n">Substack Notes / Medium</td><td>Readers and writers</td><td>1–2 essays</td><td>An essay like "Why your reading streak keeps dying", with Folio as the footnote, not the headline.</td></tr>
+    <tr><td class="n">Dev.to / Hashnode</td><td>Developers</td><td>1 article</td><td>"Running a Next.js + Postgres app for 200 users on ₹0": technical and useful, with a link at the end.</td></tr>
+    <tr><td class="n">Quora</td><td>Long-tail search traffic</td><td>5 answers</td><td>Answer "How do I build a reading habit?"-type questions properly; mention Folio once, with a disclosure.</td></tr>
+  </table>
+
+  <div class="tier">Tier 3 · Communities (Reddit &amp; friends) <small>High reward, strict rules. Read each sub's rules first.</small></div>
+  <table>
+    <tr><th style="width:22%">Community</th><th style="width:18%">Fit</th><th>Angle and rules</th></tr>
+    <tr><td class="n">r/SideProject</td><td>Great</td><td>Self-promotion welcome. A launch story with a screenshot.</td></tr>
+    <tr><td class="n">r/InternetIsBeautiful</td><td>Good</td><td>Sites must work without signup, and Folio does. Short, neutral title. Check the current rules.</td></tr>
+    <tr><td class="n">r/52book · r/50bookchallenge</td><td>Great audience</td><td>Year-goal readers. Ask the mods first, or share in a weekly or tools thread. Lead with the Wrapped / year-goal angle.</td></tr>
+    <tr><td class="n">r/getdisciplined · r/Habits · r/selfimprovement</td><td>Good</td><td>A value-first post about streak design; mention the app only if the rules allow, usually in a comment.</td></tr>
+    <tr><td class="n">r/webdev (Showoff Saturday) · r/nextjs</td><td>Tech</td><td>webdev only on Saturdays. Focus on the build.</td></tr>
+    <tr><td class="n">r/developersIndia · r/indiehackers</td><td>Network</td><td>Use the showcase threads or flair. An Indian-builder story.</td></tr>
+    <tr><td class="n">r/books · r/suggestmeabook</td><td><strong>Don't post</strong></td><td>No self-promotion. Just be a good member; your profile link does the work.</td></tr>
+    <tr><td class="n">WhatsApp / Telegram groups</td><td>Warmest</td><td>College alumni, book clubs, office groups. A personal note, not a broadcast. Ask 3 friends to start a buddy-read challenge.</td></tr>
+    <tr><td class="n">Discord book servers · local book clubs</td><td>Loyal</td><td>Offer a free "club challenge" set-up for their monthly read (Folio's buddy-read challenges).</td></tr>
+  </table>
+
+  <div class="tier">Tier 4 · Directories <small>Submit once in week 1. Slow, but steady backlinks and trickle traffic.</small></div>
+  <table>
+    <tr><th>Directory</th><th>Note</th><th>Directory</th><th>Note</th></tr>
+    <tr><td class="n">BetaList</td><td>Free queue can take weeks; submit on day 1</td><td class="n">AlternativeTo</td><td>List as an alternative to Goodreads, StoryGraph, Bookly</td></tr>
+    <tr><td class="n">Uneed</td><td>Daily launches; free queue</td><td class="n">SaaSHub</td><td>Alternatives pages, good SEO</td></tr>
+    <tr><td class="n">Microlaunch</td><td>Maker community, launch slots</td><td class="n">Launching Next</td><td>Simple free listing</td></tr>
+    <tr><td class="n">Fazier</td><td>Daily launches, badges</td><td class="n">TinyLaunch</td><td>Weekly launches for small products</td></tr>
+  </table>
+  <p class="small muted">Later, once retention is proven, move to visual platforms: Instagram (#bookstagram), BookTok and YouTube Shorts. They need video, and they're out of scope for this 14-day text-first plan.</p>
+</section>
+
+<!-- ═══════════════════════════ 4 DESIGN KIT ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">04 · Design kit</div>
+  <h1>Make it look like Folio</h1>
+  <p class="lede">The app already has a strong identity: warm paper, terracotta, a literary serif. Marketing assets should feel like a page from the app, not a SaaS template.</p>
+
+  <h2>Palette</h2>
+  <div class="grid4">
+    <div class="sw" style="background:#C2532E;color:#FFF8F2;border:0"><b>Terracotta</b>#C2532E · primary, CTAs, rings</div>
+    <div class="sw" style="background:#FAF8F4"><b>Paper</b>#FAF8F4 · backgrounds</div>
+    <div class="sw" style="background:#221B16;color:#FFF8F2;border:0"><b>Ink</b>#221B16 · text, dark mode base</div>
+    <div class="sw" style="background:#F2782A;color:#FFF8F2;border:0"><b>Flame</b>#F2782A · streaks only</div>
+    <div class="sw" style="background:#E3EDE7"><b>Sage</b>#E3EDE7 / #2A4A3D · calm accents</div>
+    <div class="sw" style="background:#F6E3D8"><b>Blush</b>#F6E3D8 · highlight panels</div>
+    <div class="sw" style="background:#E6DFD4"><b>Line</b>#E6DFD4 · borders, rules</div>
+    <div class="sw" style="background:#6F6458;color:#FFF8F2;border:0"><b>Muted</b>#6F6458 · secondary text</div>
+  </div>
+
+  <div class="grid2" style="margin-top:5mm">
+    <div class="card">
+      <h3 style="margin-top:0">Type</h3>
+      <p><span class="serif" style="font-size:20pt">Newsreader</span> <span class="muted small">for headlines and numbers. Use <em>italic</em> for one emphasised word.</span></p>
+      <p><span style="font-size:14pt;font-weight:600">Geist</span> <span class="muted small">for UI, body and labels. 500–600 weight for labels; uppercase eyebrows with wide tracking.</span></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Visual rules</h3>
+      <ul class="small"><li>Use <strong>real UI</strong> screenshots on paper backgrounds, phones slightly overlapping the frame edge</li><li>The progress ring and the flame are the brand motifs</li><li>One idea per image; a headline of 6 words or fewer</li><li>No stock photos, gradients-on-gradients or 3D blobs</li><li>Make a dark-mode variant of every hero image for dark feeds</li></ul>
+    </div>
+  </div>
+
+  <h2>Asset sizes</h2>
+  <table>
+    <tr><th style="width:24%">Asset</th><th style="width:18%">Size (px)</th><th>Notes</th></tr>
+    <tr><td class="n">Product Hunt thumbnail</td><td>240 × 240</td><td>The "f" mark on terracotta; an animated GIF is allowed (ring filling)</td></tr>
+    <tr><td class="n">Product Hunt gallery</td><td>1270 × 760</td><td>5–6 images, following the shot list below. The first image is what people see in the feed</td></tr>
+    <tr><td class="n">Open Graph / link preview</td><td>1200 × 630</td><td>Used by X, LinkedIn, WhatsApp and Slack. Check that the production site serves one before launch</td></tr>
+    <tr><td class="n">X in-feed image</td><td>1600 × 900</td><td>16:9 crops cleanly in the timeline. Make 2–4 per thread</td></tr>
+    <tr><td class="n">X header / avatar</td><td>1500 × 500 · 400 × 400</td><td>Header: one-liner plus a phone. Avatar: the "f" mark</td></tr>
+    <tr><td class="n">LinkedIn image / carousel</td><td>1200 × 1200 · 1080 × 1350 PDF</td><td>A 6-slide carousel of "How Folio keeps a streak alive" works well</td></tr>
+    <tr><td class="n">Bluesky / Threads / Mastodon</td><td>1080 × 1350 or 1600 × 900</td><td>Reuse X images; portrait crops get more screen</td></tr>
+    <tr><td class="n">Reading Wrapped story card</td><td>1080 × 1920</td><td>Generated by the app; post your own as the example</td></tr>
+  </table>
+  <p class="small muted">Platforms change their specs occasionally, so check them at export time.</p>
+</section>
+
+<section class="nobreak">
+  <h2>Product Hunt gallery: shot list</h2>
+  <div class="grid3">
+    <div class="mock"><div class="frame"><h4>Read more, <i>every day.</i></h4><div class="phone"><div class="r"></div><div class="l t"></div><div class="l"></div><div class="l"></div></div><div class="cap">Today: ring + goal</div></div><div class="lbl"><b>1 · Hero.</b> Today screen, ring at 35/30 min, "Goal met".</div></div>
+    <div class="mock"><div class="frame"><h4>Streaks that <i>forgive</i> you.</h4><div class="phone"><div class="l t" style="width:40%;background:#F2782A"></div><div class="l"></div><div class="l"></div><div class="l"></div></div><div class="cap">Streak + freezes</div></div><div class="lbl"><b>2 · Habit.</b> Streak card with the freeze badge and the rest-day picker.</div></div>
+    <div class="mock"><div class="frame"><h4>A plan, <i>not just stats.</i></h4><div class="phone"><div class="l"></div><div class="l t"></div><div class="l"></div><div class="l"></div></div><div class="cap">Finish-by plan</div></div><div class="lbl"><b>3 · Plan.</b> "24 pages today to finish by Dec 5", on-track chip.</div></div>
+    <div class="mock"><div class="frame"><h4>Your friends <i>will notice.</i></h4><div class="phone"><div class="l t"></div><div class="l t" style="width:45%"></div><div class="l"></div><div class="l"></div></div><div class="cap">League + feed</div></div><div class="lbl"><b>4 · Social.</b> Weekly league with a Nudge button, feed with 🔥 reactions.</div></div>
+    <div class="mock"><div class="frame"><h4>Progress you can <i>feel.</i></h4><div class="phone"><div class="l"></div><div class="l"></div><div class="l t" style="width:30%"></div><div class="l"></div></div><div class="cap">Badges + level</div></div><div class="lbl"><b>5 · Fun.</b> Badge cabinet, level bar, weekly quests.</div></div>
+    <div class="mock"><div class="frame"><h4>Your year in <i>reading.</i></h4><div class="phone" style="background:#221B16"><div class="r" style="border-color:#F2782A"></div><div class="l" style="background:#3a302a"></div><div class="l" style="background:#3a302a"></div></div><div class="cap">Reading Wrapped</div></div><div class="lbl"><b>6 · Share.</b> Wrapped story cards; perfect for December.</div></div>
+  </div>
+  <div class="callout" style="margin-top:4mm"><b>Screenshot hygiene</b>Use a seeded demo account with real-looking books, covers, a 40+ day streak, a few badges and 3 friends in the league. Hide the browser chrome, use a phone viewport (390 × 844) at 2×, and never show real users' names or emails.</div>
+</section>
+
+<!-- ═══════════════════════════ 5 CALENDAR ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">05 · The 14-day calendar</div>
+  <h1>Do the day</h1>
+  <p class="lede">Times are IST. Every day has one "main event" (bold) and a short list of supporting posts. Thread numbers refer to Section 7, platform copy to Section 8.</p>
+
+  <div class="day"><div class="d"><span>Prep</span><b>Sat–Sun<br>21–22 Nov</b></div><ul>
+    <li><strong>Deploy to production</strong> (Vercel + Neon, cron, env vars: see docs/07). Test sign-in and push on an iPhone and an Android phone.</li>
+    <li>Claim handles; set the X/Bluesky/Threads bios and the pinned "building Folio" post. Check that "Folio" isn't confusingly close to an existing Product Hunt product name.</li>
+    <li>Make the assets in Section 4. Create the Product Hunt page and schedule it for Tue 1 Dec.</li>
+    <li>Send it to 5–10 friends: "Use it for 2 days, then tell me the worst thing about it." Fix the top 3 issues.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 1 · Mon</span><b>23 Nov</b></div><ul>
+    <li><strong>Peerlist Launchpad launch</strong> + X single post: "Launching something I've been building for months" (T1 in the tweet bank).</li>
+    <li>LinkedIn post A ("I built the reading app I needed"). WhatsApp to 30 people, personally.</li>
+    <li>Directories batch 1: BetaList, Uneed, Microlaunch, Fazier.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 2 · Tue</span><b>24 Nov</b></div><ul>
+    <li><strong>X Thread 2: "Why streak apps make you quit"</strong>, then cross-post to Bluesky, Threads and Mastodon.</li>
+    <li>r/getdisciplined: a value post on streak design (Section 8). Reply to every comment.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 3 · Wed</span><b>25 Nov</b></div><ul>
+    <li><strong>X Thread 3: "₹0 stack for 200 users"</strong> (build in public).</li>
+    <li>Publish the Dev.to / Hashnode article version. Indie Hackers post A.</li>
+    <li>Ship one fix from feedback and tweet it ("You asked, it's live").</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 4 · Thu</span><b>26 Nov</b></div><ul>
+    <li>US Thanksgiving: US feeds are quiet, so <strong>focus on India</strong>: LinkedIn post B, college and alumni groups, Telegram reading groups.</li>
+    <li>X: 2 single posts (tweet bank) + 30 min of replies.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 5 · Fri</span><b>27 Nov</b></div><ul>
+    <li><strong>X Thread 4: "5 things I wished my reading app did"</strong>.</li>
+    <li>r/InternetIsBeautiful post. 3 Quora answers.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 6 · Sat</span><b>28 Nov</b></div><ul>
+    <li><strong>r/SideProject</strong> + r/webdev Showoff Saturday.</li>
+    <li>Directories batch 2: AlternativeTo, SaaSHub, Launching Next, TinyLaunch. Bluesky #booksky question post.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 7 · Sun</span><b>29 Nov</b></div><ul>
+    <li><strong>Week-1 mini recap on X</strong> ("[n] readers, here's what they told me").</li>
+    <li>Prep Product Hunt: final gallery, maker comment, and a list of 30–50 supporters to message at launch time. Sleep early on Monday.</li>
+  </ul></div>
+</section>
+
+<section class="nobreak">
+  <div class="day"><div class="d"><span>Day 8 · Mon</span><b>30 Nov</b></div><ul>
+    <li><strong>Teaser everywhere: "Launching on Product Hunt tomorrow at 1:30 PM IST"</strong>. Message supporters with the time and the link to the PH "coming soon" page.</li>
+    <li>Load check: Neon compute usage, Resend quota, cron is running. Seed the demo account.</li>
+  </ul></div>
+
+  <div class="day big"><div class="d"><span>Day 9 · Tue</span><b>1 Dec</b></div><ul>
+    <li><strong>🚀 PRODUCT HUNT LAUNCH DAY.</strong> Follow Section 6 hour by hour. X Thread 1 (launch thread), LinkedIn post C, Bluesky/Threads/Mastodon launch posts, WhatsApp supporters.</li>
+  </ul></div>
+
+  <div class="day big" style="background:var(--sky)"><div class="d"><span>Day 10 · Wed</span><b>2 Dec</b></div><ul>
+    <li>Morning: thank-you post with the Product Hunt result (whatever it is).</li>
+    <li><strong>7:00 PM IST: Show HN</strong> (Section 8). Stay on HN for 3 hours answering every question technically and humbly.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 11 · Thu</span><b>3 Dec</b></div><ul>
+    <li><strong>X Thread 5: "Where's your reading Wrapped?"</strong>, timed for year-end Wrapped season.</li>
+    <li>r/52book (with mod approval or in the right thread): the year-goal + Wrapped angle. Bluesky #booksky Wrapped post.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 12 · Fri</span><b>4 Dec</b></div><ul>
+    <li><strong>Repost the best user Wrapped cards</strong> (with permission). Indie Hackers post B (launch numbers).</li>
+    <li>r/Habits or r/selfimprovement value post.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 13 · Sat</span><b>5 Dec</b></div><ul>
+    <li><strong>User-story day</strong>: share 2–3 feedback quotes and the changes they caused. Substack/Medium essay.</li>
+    <li>Follow up on directories; reply to old threads.</li>
+  </ul></div>
+
+  <div class="day"><div class="d"><span>Day 14 · Sun</span><b>6 Dec</b></div><ul>
+    <li><strong>X Thread 6: honest numbers</strong> + LinkedIn version. Run the decision rules in Section 10 and pick next week's focus.</li>
+  </ul></div>
+</section>
+
+<!-- ═══════════════════════════ 6 LAUNCH DAY ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">06 · Launch day</div>
+  <h1>Product Hunt, hour by hour</h1>
+  <p class="lede">The Product Hunt day runs from 12:01 AM to 11:59 PM Pacific, which is 1:31 PM Tuesday to 1:29 PM Wednesday in India. Your afternoon is America's night, so pace yourself.</p>
+  <table>
+    <tr><th style="width:17%">IST</th><th style="width:13%">PT</th><th>Do this</th></tr>
+    <tr><td class="n">12:30 PM</td><td>11:00 PM</td><td>Final check: site up, sign-in works, <code>/admin</code> loads, gallery and links correct. Eat something.</td></tr>
+    <tr><td class="n">1:31 PM</td><td>12:01 AM</td><td><strong>Live.</strong> Post the maker comment (Section 8). Publish X Thread 1 and pin it. LinkedIn post C. Message supporters personally (not one mass blast).</td></tr>
+    <tr><td class="n">1:30–6 PM</td><td>night</td><td>Reply to every Product Hunt comment within 15 minutes, with real answers and follow-up questions. Cross-post to Bluesky, Threads and Mastodon. Post in WhatsApp and Telegram groups.</td></tr>
+    <tr><td class="n">6:30 PM</td><td>5:00 AM</td><td>Europe and US East are waking up. X: a progress post with a new screenshot ("Live on PH. Here's the feature people love most").</td></tr>
+    <tr><td class="n">9:30 PM</td><td>8:00 AM</td><td>US workday starts. DM people who engaged with your earlier threads. Reply to any new X mentions.</td></tr>
+    <tr><td class="n">12–7 AM</td><td>10:30 AM–5:30 PM</td><td>Peak US traffic. If possible, have a friend watch comments and wake you for anything urgent (a bug or a press mention). Schedule 2 tweets.</td></tr>
+    <tr><td class="n">8:00 AM Wed</td><td>6:30 PM</td><td>Catch up on all comments. Post "Final hours": a thank-you thread with the first numbers.</td></tr>
+    <tr><td class="n">1:30 PM Wed</td><td>12:00 AM</td><td>The day ends. Screenshot the result, thank everyone publicly, and add any badge to the site.</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="callout sage"><b>What moves the needle on PH</b>A first gallery image that explains Folio in one glance. A maker comment that tells a personal story. Fast, thoughtful replies. Real users talking about their own streaks in the comments.</div>
+    <div class="callout"><b>What gets you penalised</b>Asking for upvotes; sharing a direct "upvote here" link in groups; brand-new accounts all voting at once. Say "We're live on Product Hunt, would love your thoughts", and let people decide.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 7 X THREADS ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">07 · X (Twitter)</div>
+  <h1>Six threads, ready to post</h1>
+  <p class="lede">Each tweet is under 280 characters. Post the thread, then pin the most recent one. Put the link in the last tweet and in a reply to tweet 1. Images marked <span style="color:var(--sky-ink);font-weight:600">🖼</span> come from the shot list.</p>
+
+  <div class="threadhead"><h3>Thread 1 · Launch day</h3><span class="pill p-terra">Day 9 · Tue 1 Dec · 1:31 PM</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">I kept buying books I never finished.
+
+So I built Folio: a free app that doesn't just log your reading, it gets you reading.
+
+It's live on Product Hunt today 👇<span class="img">🖼 Hero image (shot 1)</span></div>
+<div class="tw" data-n="2">The problem with most reading apps: they're logbooks.
+
+They're great at recording what you finished. They do nothing for the evening when your phone wins and the book stays shut.</div>
+<div class="tw" data-n="3">Folio starts with one number: minutes a day.
+
+Pick a goal (20 is plenty), hit the timer, and the ring fills up. That's the loop.
+
+Rain, café or fireplace sounds play in the background, generated right in your browser.</div>
+<div class="tw" data-n="4">Streaks that forgive you.
+
+Pick rest days. Earn a freeze for every 7 days in a row. Miss a Tuesday and your 60-day streak survives.
+
+Most streak apps lose people the first time they slip. Folio is built for that day.<span class="img">🖼 Streak + freezes (shot 2)</span></div>
+<div class="tw" data-n="5">A plan, not just stats.
+
+Give a book a finish-by date and Today says: "Read 24 pages of Middlemarch to finish by Dec 5", plus whether you're on track.</div>
+<div class="tw" data-n="6">Reading is better with friends.
+
+Follow people, see when they finish a book, react 🔥, and race a weekly league.
+
+If a friend hasn't read today, nudge them. (Yes, it works on me too.)<span class="img">🖼 League + feed (shot 4)</span></div>
+<div class="tw" data-n="7">And it's fun: 22 badges (Night owl, Marathon, Century day), levels from Fresh Ink to Librarian of Alexandria, and 3 new quests every week.</div>
+<div class="tw" data-n="8">Free. Works in any browser and installs like an app. No signup needed to start.
+
+Coming from Goodreads or StoryGraph? Import your CSV (and Kindle highlights) in a minute.</div>
+<div class="tw" data-n="9">I'm building this in public and I read every piece of feedback (there's a button in the app).
+
+Would love your thoughts on Product Hunt today 🙏
+[PH link]</div>
+  </div>
+
+  <div class="threadhead"><h3>Thread 2 · Why streak apps make you quit</h3><span class="pill p-sage">Day 2 · Tue 24 Nov</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">Streak apps have a dirty secret: the streak is often what makes you quit.
+
+Miss one day, 47 becomes 0, and you never open the app again.
+
+Here's how I designed around it while building a reading app 🧵</div>
+<div class="tw" data-n="2">Loss aversion works, until it doesn't.
+
+A big streak motivates you. A broken big streak demotivates you more than it ever motivated you.
+
+So the goal isn't "never break the streak". It's "make breaking it survivable".</div>
+<div class="tw" data-n="3">Fix 1: rest days.
+
+You choose days that don't count. Sunday is family day? Fine. The streak simply skips it.
+
+Planned rest isn't failure.</div>
+<div class="tw" data-n="4">Fix 2: freezes you earn.
+
+Every 7-day streak banks a freeze (up to 2). Miss a day and one is spent automatically.
+
+You earned the safety net, so it feels fair, not like cheating.</div>
+<div class="tw" data-n="5">Fix 3: a tiny minimum.
+
+The goal is minutes, not books. 10 minutes counts.
+
+On a bad day, "one page" keeps you in the game. Momentum beats intensity.</div>
+<div class="tw" data-n="6">Fix 4: reward consistency, not just volume.
+
+Badges like "Week strong" and "Habit formed" celebrate showing up, so a slow reader can win too.</div>
+<div class="tw" data-n="7">The result: the streak becomes a companion instead of a hostage-taker.
+
+I built all of this into Folio, a free reading-habit app: [link]
+
+What makes a streak app work (or fail) for you?</div>
+  </div>
+
+  <div class="threadhead"><h3>Thread 3 · The ₹0 stack</h3><span class="pill p-sky">Day 3 · Wed 25 Nov</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">I'm launching a reading app with a ₹0 budget.
+
+Here's the full stack, and what it costs to run for 200 users (spoiler: nothing, if you dodge 3 traps) 🧵</div>
+<div class="tw" data-n="2">The stack:
+• Next.js on Vercel Hobby
+• Postgres on Neon free tier
+• Email via Resend free tier
+• Push notifications via Web Push (no Firebase)
+• Book data from Open Library</div>
+<div class="tw" data-n="3">Trap 1: Vercel Hobby crons run once a day at most.
+
+My reading reminders need to run every 30 minutes.
+
+Fix: a free external cron (cron-job.org) hits a secret-protected route.</div>
+<div class="tw" data-n="4">Trap 2: Resend's free tier is 100 emails a day.
+
+200 people with daily reminders would blow through it, and then sign-in links fail too.
+
+Fix: reminders go by push first, email only if you have no device, and the job stops emailing when the quota hits.</div>
+<div class="tw" data-n="5">Trap 3: Neon's free tier is 100 compute-hours a month, and every cron run wakes the database.
+
+Fix: run the cron every 30 min instead of 15, cap autoscaling, and watch usage in week 1.</div>
+<div class="tw" data-n="6">The best product decision: no signup to start.
+
+A cookie identifies you as a guest. When you sign up later, your guest library merges into your account.
+
+Zero friction on day one.</div>
+<div class="tw" data-n="7">Analytics: I built my own /admin with retention cohorts straight from SQL.
+
+D1/D7/D30, reading days per week, activation. No analytics bill.</div>
+<div class="tw" data-n="8">It's live: [link]
+
+Happy to answer anything about the stack. Ask below 👇</div>
+  </div>
+</section>
+
+<section class="nobreak">
+  <div class="threadhead"><h3>Thread 4 · 5 things I wished my reading app did</h3><span class="pill p-gold">Day 5 · Fri 27 Nov</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">5 things I wished my reading app did.
+
+I couldn't find them, so I built them 🧵</div>
+<div class="tw" data-n="2">1. Tell me what to read today.
+
+Not "you're 34% through". Something like "24 pages today and you'll finish by Friday".<span class="img">🖼 Plan (shot 3)</span></div>
+<div class="tw" data-n="3">2. Make starting easy.
+
+One tap starts a focus session with rain or café sounds. The screen stays awake, and at the end it asks which page you're on.</div>
+<div class="tw" data-n="4">3. Forgive me.
+
+Rest days and earned streak freezes. One bad week shouldn't erase three good months.</div>
+<div class="tw" data-n="5">4. Let my friends see.
+
+A feed of what friends start and finish, a weekly league, and a "nudge" button for the friend who's slacking.</div>
+<div class="tw" data-n="6">5. Show me my year.
+
+Books, pages, hours, longest streak, top author and favourite quote, as story cards you can share.</div>
+<div class="tw" data-n="7">That's Folio. It's free, on the web, and you don't need to sign up to try it: [link]
+
+Which one would you use most?</div>
+  </div>
+
+  <div class="threadhead"><h3>Thread 5 · Where's your reading Wrapped?</h3><span class="pill p-terra">Day 11 · Thu 3 Dec</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">Everyone's sharing their music Wrapped.
+
+Where's your reading Wrapped? 📚
+
+Folio makes one for free. Here's mine 👇<span class="img">🖼 Your own Wrapped cards (3–4 images)</span></div>
+<div class="tw" data-n="2">What's in it: books finished, pages, hours read, longest streak, top author and favourite quote, as swipeable story cards.</div>
+<div class="tw" data-n="3">Haven't tracked this year? Import your Goodreads or StoryGraph export (CSV). Your finished books and pages come straight in.
+
+Hours and streaks fill in as you log sessions from today.</div>
+<div class="tw" data-n="4">Then set a 2027 goal while you're at it. Folio turns it into a daily plan, so January's resolution survives February.</div>
+<div class="tw" data-n="5">Make yours: [link]
+
+Share it and tag me. I'll repost my favourites ✨</div>
+  </div>
+
+  <div class="threadhead"><h3>Thread 6 · Honest numbers</h3><span class="pill p-ink">Day 14 · Sun 6 Dec</span></div>
+  <div class="thread">
+<div class="tw hook" data-n="1">Two weeks ago I launched a free reading app with a ₹0 budget.
+
+Here are the real numbers, the good and the embarrassing 🧵</div>
+<div class="tw" data-n="2">Visitors: [n]
+Readers who logged a session: [n]
+Came back 7+ days later: [n]%
+Public profiles: [n] · Friends followed: [n]
+Feedback messages: [n]</div>
+<div class="tw" data-n="3">What brought people:
+1. [channel]: [n] readers
+2. [channel]: [n]
+3. [channel]: [n]
+
+What flopped: [channel], and why I think it did.</div>
+<div class="tw" data-n="4">What readers told me (top 3):
+• "[quote]"
+• "[quote]"
+• "[quote]"
+
+What I changed because of it: [fix].</div>
+<div class="tw" data-n="5">The question that matters: did people read more?
+
+Active readers averaged [n] reading days a week and [n] minutes.</div>
+<div class="tw" data-n="6">What's next: [one focus].
+
+If you tried Folio, thank you. If you haven't: [link]</div>
+  </div>
+</section>
+
+<section class="nobreak">
+  <h2>Tweet bank: single posts for any day</h2>
+  <div class="grid2">
+<div class="tw" data-n="T1">I've been quietly building a reading-habit app for months.
+
+It launches this week. Free, no signup, made for people who used to read a lot and want it back.
+
+Want early access? Reply 📚</div>
+<div class="tw" data-n="T2">Hot take: you don't need a reading list. You need 20 minutes and a timer.</div>
+<div class="tw" data-n="T3">Just shipped: a badge called "Night owl" for anyone who starts a reading session after 10 pm.
+
+[n] people earned it on day one. I see you. 🦉</div>
+<div class="tw" data-n="T4">The hardest part of reading isn't finding time. It's the first 2 minutes.
+
+So Folio's start button is the biggest thing on the screen.</div>
+<div class="tw" data-n="T5">The dream: you nudge a friend to read, they read for 40 minutes, then nudge you back.
+
+That's the whole product, honestly.</div>
+<div class="tw" data-n="T6">What are you reading right now?
+
+I'll go first: [book]. 62 pages left.</div>
+<div class="tw" data-n="T7">Feedback from a reader today: "[quote]"
+
+Shipped the fix an hour later. Building in public is the best.</div>
+<div class="tw" data-n="T8">A reading streak you can't afford to break is a bad streak.
+
+A reading streak that survives a sick day is a habit.</div>
+  </div>
+  <p class="small muted">Fill every <span class="ph">[n]</span> with a real number from <code>/admin</code>, or cut the line. Never post a number you haven't seen.</p>
+</section>
+
+<!-- ═══════════════════════════ 8 OTHER PLATFORMS ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">08 · Platform copy</div>
+  <h1>Copy for every other text platform</h1>
+
+  <h2>Product Hunt listing</h2>
+  <div class="post"><span class="t">Name · Tagline (60 chars max)</span>Folio: The reading-habit app that gets you reading daily</div>
+  <div class="post"><span class="t">Description (260 chars max)</span>Folio turns "I should read more" into 20 minutes a day. A focus timer with ambient sounds, finish-by plans, streaks with rest days and freezes, friends, a weekly league and badges. Free, on the web, no signup needed to start.</div>
+  <div class="post"><span class="t">Topics</span>Books · Productivity · Education</div>
+  <div class="post"><span class="t">Maker's first comment</span>Hey Product Hunt 👋
+
+I'm the maker of Folio. Every January I'd set a reading goal, and by March my phone had won. The apps I tried were great logbooks, but none of them helped me actually open the book.
+
+So Folio is built around the daily habit:
+⏱ A focus timer with rain, café and fireplace sounds (generated in your browser)
+📅 Finish-by dates that become "24 pages today"
+🔥 Streaks with rest days and earned freezes, so one bad day doesn't erase months
+👯 Friends, a weekly league and nudges, because accountability works
+🏅 22 badges, levels and weekly quests
+
+It's free, works in any browser, installs like an app, and you can try it without signing up. You can import from Goodreads/StoryGraph and Kindle.
+
+I'd love to know: what's the one thing that has stopped you from reading more? I'm reading every comment today.</div>
+
+  <h2>Show HN</h2>
+  <div class="post"><span class="t">Title</span>Show HN: Folio – a reading-habit tracker that works without signup</div>
+  <div class="post"><span class="t">First comment</span>I built Folio because reading trackers record what you've read but don't help you read. It's built around a daily minutes goal: a timer with in-browser soundscapes (Web Audio, no files), finish-by plans, and streaks with rest days and earned freezes.
+
+Some technical bits that may interest HN:
+- Guest mode: a cookie identifies an anonymous reader; signing in merges the guest library into the account in one transaction.
+- It runs on free tiers: Next.js on Vercel Hobby, Postgres on Neon, Resend for email, Web Push via VAPID. Hobby only allows daily crons, so an external cron calls a secret-protected route every 30 min, and reminders go by push first to stay under Resend's 100/day limit.
+- Streak math is timezone-aware per reader; leagues rank each member by their own local Monday-to-Sunday week.
+- Retention dashboards come straight from SQL, with no analytics vendor.
+
+It's early. I'd really value criticism of the habit mechanics and the onboarding.</div>
+
+  <h2>LinkedIn</h2>
+  <div class="post"><span class="t">Post A · Day 1: the story</span>I used to read 30 books a year. Last year I finished 4.
+
+Not because I stopped loving books. My phone just won every evening.
+
+So I spent the last few months building the app I needed: Folio.
+
+It doesn't just track books. It gets you reading:
+→ a 20-minute daily goal with a focus timer
+→ streaks that survive a bad day (rest days and earned freezes)
+→ a plan: "24 pages today to finish by Friday"
+→ friends and a weekly league, because accountability works
+
+It's free, it's on the web, and you can try it without signing up. I'm launching it publicly next week and would love early feedback from people who want to read more.
+
+Link in the first comment 👇</div>
+  <div class="post"><span class="t">Post B · Day 4: the build</span>What I learned shipping a full-stack app on ₹0/month:
+
+1. Free tiers are generous until they aren't. Read the limits before you design.
+2. Vercel Hobby runs crons once a day, so I use an external free cron.
+3. 100 emails a day disappears fast. Push notifications first, email second.
+4. "No signup" is the best onboarding there is.
+5. Build your own metrics early. Retention is the only number that tells the truth.
+
+Folio is live for early users. Link in the comments.</div>
+  <div class="post"><span class="t">Post C · Day 9: launch</span>Today Folio is live on Product Hunt 🚀
+
+A free reading-habit app for anyone who wants to read 20 minutes a day and actually keep it up.
+
+If you've ever said "I should read more", I built this for you. I'd be grateful if you'd check it out and tell me what you think, honestly.
+
+Link in the first comment.</div>
+</section>
+
+<section class="nobreak">
+  <h2>Reddit</h2>
+  <div class="post"><span class="t">r/SideProject · "I built a free reading-habit app with forgiving streaks and a friends league"</span>Hi all! I've been working on Folio, a reading tracker focused on the habit rather than the catalog.
+
+What's different:
+- daily minutes goal + focus timer with ambient sounds
+- streaks with rest days and earned freezes
+- finish-by dates that turn into a daily page plan
+- follow friends, weekly league, nudges
+- badges / levels / weekly quests
+- works without signup, free
+
+Stack: Next.js, Postgres (Neon), Vercel, all on free tiers. Happy to share details.
+
+I'd love brutal feedback, especially on the first 2 minutes of using it: [link]</div>
+  <div class="post"><span class="t">r/getdisciplined · "[Advice] How I stopped losing long streaks (and what I learned designing for it)"</span>(A value post: the content of Thread 2 as paragraphs. Don't link in the post. If someone asks what app, reply in a comment with a disclosure: "Full disclosure, I built it: [link]".)</div>
+  <div class="post"><span class="t">r/52book (ask the mods first) · "Made a free tool that turns your yearly goal into a daily plan + year-end Wrapped"</span>Long-time lurker. I built a free tracker that imports your Goodreads/StoryGraph CSV, shows whether you're on pace for your yearly goal, and makes a shareable year-in-review. Mods okayed this post. Happy to take feature requests from this sub specifically.</div>
+
+  <div class="keep"><h2>Bluesky · Threads · Mastodon</h2>
+  <div class="grid3">
+    <div class="post"><span class="t">Bluesky (#booksky)</span>Made a little thing for readers: a free app where your reading streak survives a bad day 📚
+
+Rest days, earned freezes, a cosy focus timer with rain sounds, and a weekly league with friends.
+
+No signup needed to try: [link]</div>
+    <div class="post"><span class="t">Threads</span>Be honest: how many books are on your nightstand right now that you haven't opened? 📚
+
+I built a free app to fix exactly that. 20 minutes a day, streaks that forgive you, friends who notice. [link]</div>
+    <div class="post"><span class="t">Mastodon</span>Built a free, ad-free reading-habit app: focus timer, finish-by plans, forgiving streaks, friends and a weekly league. Works without an account.
+
+[link]
+
+#bookstodon #books #reading #indieweb</div>
+  </div></div>
+
+  <h2>Indie Hackers</h2>
+  <div class="post"><span class="t">Post A · "Launching a reading-habit app on a ₹0 budget: my plan, in public"</span>Share this playbook's plan (channels, targets, the ₹0 stack) and promise a numbers update in 2 weeks. Ask: "What would you do differently?"</div>
+  <div class="post"><span class="t">Post B · "Product Hunt + Show HN in the same week: results"</span>Visitors, signups and retention by channel, what I'd repeat and what I wouldn't. Use the Thread 6 numbers.</div>
+</section>
+
+<!-- ═══════════════════════════ 9 ENGAGEMENT ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">09 · Engagement</div>
+  <h1>How to show up in the comments</h1>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Rules</h3><ul class="small">
+      <li><strong>Reply to everything</strong> within an hour (15 minutes on launch day).</li>
+      <li><strong>Give 9, take 1.</strong> For every self-promo post, write nine genuine replies elsewhere.</li>
+      <li><strong>Disclose</strong> that you're the maker, every time.</li>
+      <li><strong>Never post the same link</strong> to several subreddits on the same day.</li>
+      <li><strong>Turn critics into testers</strong>: "Fair point. Would you try the fix if I ship it this week?"</li>
+      <li><strong>Close the loop</strong> publicly: "You asked for X, it's live."</li>
+    </ul></div>
+    <div class="card"><h3 style="margin-top:0">Where to spend 30 minutes a day</h3><ul class="small">
+      <li>Replies under bigger accounts in books, productivity and indie hacking, with insight rather than links.</li>
+      <li>Search X and Bluesky for "reading goal", "read more books", "reading slump", "Goodreads challenge" and help people.</li>
+      <li>DM a thank-you to everyone who shares Folio.</li>
+    </ul></div>
+  </div>
+
+  <h2>Reply templates</h2>
+  <table>
+    <tr><th style="width:24%">Situation</th><th>Reply</th></tr>
+    <tr><td class="n">"Love it!"</td><td>Thank you! 🙏 What would make you open it tomorrow? I'm deciding what to build next and your answer counts.</td></tr>
+    <tr><td class="n">"How is this different from Goodreads?"</td><td>Goodreads is great for discovering and reviewing books. Folio is for the daily habit: a timer, a plan, forgiving streaks and friends. Lots of people use both, and you can import your Goodreads CSV in a minute.</td></tr>
+    <tr><td class="n">Feature request</td><td>Great idea, and you're the [n]th person to ask. I've added it to the list. Can I ping you when it ships?</td></tr>
+    <tr><td class="n">Bug report</td><td>Ugh, sorry, and thank you for telling me. Which phone/browser? I'll fix it today and reply here when it's done.</td></tr>
+    <tr><td class="n">"Gamification is gimmicky"</td><td>Fair. Badges and leagues are all optional; the core is a timer and a plan. I'm testing whether the social parts help people read more, and will share the data either way.</td></tr>
+    <tr><td class="n">"Is it really free? What's the catch?"</td><td>It's free while I learn what people need. No ads, and I don't sell data. If a paid plan ever comes, the core habit features stay free.</td></tr>
+    <tr><td class="n">"Is there an app?"</td><td>It's a web app that installs like one: on iPhone use Share → Add to Home Screen, on Android "Install app". Turn on push for reminders.</td></tr>
+  </table>
+  <div class="callout gold"><b>Promise check</b>Only say "no ads" and "I don't sell data" if they're true and you intend to keep them that way. If you're unsure, drop that sentence.</div>
+</section>
+
+<!-- ═══════════════════════════ 10 CHECKLISTS ═══════════════════════════ -->
+<section>
+  <div class="eyebrow">10 · Checklists &amp; decisions</div>
+  <h1>Before, during, after</h1>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Pre-launch (by Sun 22 Nov)</h3><ul class="check small">
+      <li>Production deployed on your own domain; migrations 0001–0005 run on Neon</li>
+      <li>Env vars set: auth secret and URL, Resend + verified domain, VAPID keys, CRON_SECRET, <code>ADMIN_EMAILS</code>, PostHog key</li>
+      <li>External cron calling <code>/api/cron/reminders</code> every 30 min</li>
+      <li>Google sign-in consent screen published (not "testing")</li>
+      <li>Link previews (OG image + title) checked on X, LinkedIn and WhatsApp</li>
+      <li>Tested on iPhone Safari, Android Chrome and desktop, including install and push</li>
+      <li>Demo account seeded for screenshots; assets exported</li>
+      <li>Handles claimed; bios mention the one-liner + link</li>
+      <li>Product Hunt page scheduled; Peerlist project page ready</li>
+      <li>5–10 friends used it for 2 days; top 3 issues fixed</li>
+    </ul></div>
+    <div class="card"><h3 style="margin-top:0">Every day</h3><ul class="check small">
+      <li>Main event posted (calendar)</li>
+      <li>Cross-posts to Bluesky / Threads / Mastodon adapted, not copy-pasted</li>
+      <li>30 minutes of genuine replies</li>
+      <li>All comments and DMs answered</li>
+      <li>Read the feedback inbox; ship or log at least one fix</li>
+      <li>Numbers logged from <code>/admin</code></li>
+      <li>Neon compute and Resend quota checked (during launch week)</li>
+    </ul>
+    <h3>Launch-day emergency kit</h3><ul class="small"><li>A friend on comment watch overnight</li><li>Pre-written "we're on it" bug reply</li><li>Know how to roll back a Vercel deploy (one click)</li></ul></div>
+  </div>
+
+  <h2>Day 14: decision rules</h2>
+  <table>
+    <tr><th style="width:38%">If you see…</th><th>Then…</th></tr>
+    <tr><td><strong>D7 retention below 15%</strong></td><td>Stop marketing. The core loop or onboarding isn't working yet. Interview 5 people who left, fix the first-session experience, then relaunch on a smaller channel.</td></tr>
+    <tr><td><strong>Good retention (25%+), few signups</strong></td><td>The product works and distribution is the problem. Double down on the single best channel from your log, and start BookTok/Bookstagram video.</td></tr>
+    <tr><td><strong>Lots of signups, low activation</strong></td><td>Onboarding friction. Watch PostHog funnels: where do people stop? Make "start your first session" the only thing a new reader sees.</td></tr>
+    <tr><td><strong>Social features barely used</strong></td><td>Push invite links harder (a "read with a friend" prompt after the first finished book) or hide social for new users until day 3.</td></tr>
+    <tr><td><strong>Feedback keeps asking for the same thing</strong></td><td>Build it next and announce it as "you asked, we shipped". That post is your week-3 content.</td></tr>
+    <tr><td><strong>It's working on every front</strong></td><td>Plan the New Year push (1 Jan is peak "read more" intent), think about a paid tier, and consider an AI companion as the premium feature.</td></tr>
+  </table>
+
+  <p class="serif keep" style="font-size:14pt;line-height:1.3;margin-top:4mm">The whole plan in one line: <i style="color:var(--terra)">show up every day, help people read, and listen harder than you post.</i></p>
+</section>
+
+</body>
+</html>
