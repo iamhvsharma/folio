@@ -44,9 +44,15 @@ export function BookDetails({
   collections,
   memberOf,
   locations,
+  targetDate,
+  status,
+  today,
 }: {
   id: string;
   title: string;
+  targetDate: string | null;
+  status: "want" | "reading" | "finished";
+  today: string;
   format: BookFormat;
   total: number | null;
   pageCount: number | null;
@@ -113,6 +119,32 @@ export function BookDetails({
           </label>
         )}
       </div>
+
+      {status !== "finished" && (
+        <div>
+          <p className="label">Finish by</p>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="date"
+              className="input h-8 w-auto"
+              min={today}
+              defaultValue={targetDate ?? ""}
+              key={targetDate ?? "none"}
+              aria-label="Finish-by date"
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v && v !== targetDate) mutate(`/api/library/${id}`, "PATCH", { targetDate: v }, "Finish date set").catch(() => {});
+              }}
+            />
+            {targetDate && (
+              <button type="button" className="text-[12px] text-muted-foreground hover:text-foreground" onClick={() => mutate(`/api/library/${id}`, "PATCH", { targetDate: null }, "Finish date cleared").catch(() => {})}>
+                Clear
+              </button>
+            )}
+          </div>
+          <p className="mt-1 text-[11.5px] text-muted-foreground">Today shows how much to read each day to make it.</p>
+        </div>
+      )}
 
       <div>
         <p className="label">Where it lives</p>

@@ -7,6 +7,7 @@ import { Check, ChevronDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Cover } from "@/components/cover";
 import { Menu } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { api } from "@/lib/client";
 import { SHELF_LABEL } from "@/lib/shelf";
 import type { Shelf } from "@/db/schema";
@@ -36,6 +37,7 @@ export function ResultRow({ r, compact = false }: { r: Result; compact?: boolean
         status: shelf,
       });
       setOwned({ id, shelf });
+      track("book_added", { status: shelf, source: "search" });
       toast.success(`Added to ${SHELF_LABEL[shelf]}`, {
         description: r.title,
         action: { label: "Open", onClick: () => router.push(`/books/${id}`) },

@@ -5,6 +5,9 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { body, route, shelfSchema } from "@/lib/api";
 import { effectiveTotal, findOwnedBook, formatSchema } from "@/lib/library";
+import { rateFinishedActivity, recordShelfActivity } from "@/lib/friends";
+import { XP } from "@/lib/achievements";
+import { tryCheckProgress } from "@/lib/progress";
 import { shelfTransition } from "@/lib/shelf";
 import { getUser } from "@/lib/user";
 
@@ -20,6 +23,8 @@ const Patch = z
     owned: z.boolean().optional(),
     location: z.string().trim().max(80).nullable().optional(),
     shared: z.boolean().optional(),
+    review: z.string().trim().max(2000).nullable().optional(),
+    targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31").nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
 
@@ -44,6 +49,8 @@ export const PATCH = route(async (req: Request, { params }: Ctx) => {
   if (input.location !== undefined) set.location = input.location || null;
   if (input.shared !== undefined) set.shareToken = input.shared ? (ub.shareToken ?? randomBytes(12).toString("base64url")) : null;
   if (input.rating !== undefined) set.rating = input.rating;
+  if (input.review !== undefined) set.review = input.review || null;
+  if (input.targetDate !== undefined) set.targetDate = input.targetDate;
 
   if (input.currentPage !== undefined) set.currentPage = total ? Math.min(input.currentPage, total) : input.currentPage;
   else if (total && ub.currentPage > total && !set.format) set.currentPage = total;
@@ -56,7 +63,10 @@ export const PATCH = route(async (req: Request, { params }: Ctx) => {
   }
 
   const [updated] = await db.update(schema.userBooks).set(set).where(eq(schema.userBooks.id, id)).returning();
-  return NextResponse.json({ item: updated });
+  if (updated.status !== ub.status) await recordShelfActivity(user.id, ub.bookId, updated.status, updated.rating);
+  else if (input.rating !== undefined && updated.status === "finished") await rateFinishedActivity(user.id, ub.bookId, updated.rating);
+  const progress = updated.status === "finished" && ub.status !== "finished" ? await tryCheckProgress(user, XP.book) : null;
+  return NextResponse.json({ item: updated, progress });
 });
 
 export const DELETE = route(async (_req: Request, { params }: Ctx) => {

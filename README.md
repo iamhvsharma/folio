@@ -40,7 +40,7 @@ Scripts:
 - **Getting books in:** Open Library search with a Google Books fallback, ISBN search, barcode scan, curated reading lists, add by hand with a cover photo, Goodreads / StoryGraph CSV import, CSV export.
 - **Reading:** focus timer with count-up or countdown, daily and yearly goals, streaks, heatmap, finish-date prediction.
 - **Sharing:** public read-only links for a book or a collection; quotes as 1080×1350 image cards.
-- **Reminders:** email reading reminders on chosen days and times, plus loan-due reminders (`/api/cron/reminders`, every 15 minutes via `vercel.json`).
+- **Reminders:** reading reminders on chosen days and times, plus loan-due reminders, by push (email as fallback). `/api/cron/reminders` is called every 15–30 minutes by an external cron (cron-job.org or `.github/workflows/reminders.yml`).
 - **Look:** light, dark or system theme, and 8 accent colors.
 
 ## How it works
@@ -67,6 +67,10 @@ The pages read the database directly. Client-side changes go through these JSON 
 
 ## Deploy
 
-1. Create a Postgres database (for example Neon) and set `DATABASE_URL`.
-2. Run `npm run db:migrate` against it.
-3. Deploy to Vercel. No other configuration is needed.
+Free-tier launch (Vercel Hobby + Neon + Resend + external cron): follow
+[`docs/07-LAUNCH-FREE-TIER.md`](docs/07-LAUNCH-FREE-TIER.md). In short:
+
+1. Create a Neon project. Set `DATABASE_URL` in Vercel to the **pooled** connection string.
+2. Run migrations from your machine with the **direct** string: `DATABASE_URL="<direct url>" npm run db:migrate`.
+3. Set the env vars from `.env.example` in Vercel and deploy.
+4. Point cron-job.org (or the GitHub workflow) at `/api/cron/reminders` with `Authorization: Bearer $CRON_SECRET`.

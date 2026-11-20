@@ -3,26 +3,9 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { HttpError, route } from "@/lib/api";
+import { googleFont } from "@/lib/og-font";
 import { titleHue } from "@/lib/stats";
 import { getUser } from "@/lib/user";
-
-const fontCache = new Map<string, ArrayBuffer>();
-
-/** Loads a Google Font subset as TTF (Satori can't read woff2). Falls back to the default font on failure. */
-async function googleFont(family: string, text: string): Promise<ArrayBuffer | null> {
-  const key = `${family}:${text}`;
-  if (fontCache.has(key)) return fontCache.get(key)!;
-  try {
-    const css = await (await fetch(`https://fonts.googleapis.com/css2?family=${family}&text=${encodeURIComponent(text)}`)).text();
-    const url = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1];
-    if (!url) return null;
-    const data = await (await fetch(url)).arrayBuffer();
-    fontCache.set(key, data);
-    return data;
-  } catch {
-    return null;
-  }
-}
 
 /** A shareable 1080×1350 image card for one of the reader's quotes or notes. */
 export const GET = route(async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {

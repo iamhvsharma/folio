@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, ChevronDown, LoaderCircle, Minus, Pencil, Play, Plus, Quote, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { FinishMoment } from "@/components/finish-moment";
 import { Menu, Sheet, Stars } from "@/components/ui";
+import { celebrate } from "@/lib/celebrate";
+import { track } from "@/lib/analytics";
 import { api } from "@/lib/client";
+import type { ProgressResult } from "@/lib/progress";
 import { SHELF_LABEL } from "@/lib/shelf";
 import type { BookFormat, NoteKind, Shelf } from "@/db/schema";
 
@@ -15,11 +19,14 @@ const DOT: Record<Shelf, string> = { want: "bg-muted-foreground/50", reading: "b
 export function StatusMenu({ id, status, title }: { id: string; status: Shelf; title: string }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
+  const [finished, setFinished] = useState<{ progress: ProgressResult | null } | null>(null);
 
   async function move(next: Shelf) {
     try {
-      await api(`/api/library/${id}`, "PATCH", { status: next });
-      toast.success(`Moved to ${SHELF_LABEL[next]}`);
+      const res = await api<{ progress: ProgressResult | null }>(`/api/library/${id}`, "PATCH", { status: next });
+      if (next === "finished") track("book_finished");
+      if (next === "finished") setFinished({ progress: res.progress });
+      else toast.success(`Moved to ${SHELF_LABEL[next]}`);
       router.refresh();
     } catch (e) {
       toast.error((e as Error).message);
@@ -105,6 +112,7 @@ export function StatusMenu({ id, status, title }: { id: string; status: Shelf; t
           </button>
         </div>
       </Sheet>
+      <FinishMoment userBookId={id} open={!!finished} progress={finished?.progress} onClose={() => setFinished(null)} />
     </>
   );
 }
@@ -160,6 +168,7 @@ export function ProgressCard({
   const router = useRouter();
   const [page, setPage] = useState(currentPage);
   const [logOpen, setLogOpen] = useState(openLog);
+  const [finished, setFinished] = useState<{ progress: ProgressResult | null } | null>(null);
   const [prevPage, setPrevPage] = useState(currentPage);
   if (currentPage !== prevPage) {
     setPrevPage(currentPage);
@@ -179,7 +188,17 @@ export function ProgressCard({
       if (pageCount && clamped >= pageCount && status !== "finished") {
         toast(format === "paper" ? "That's the last page!" : "That's the end!", {
           description: "Mark the book as finished?",
-          action: { label: "Finished", onClick: () => api(`/api/library/${id}`, "PATCH", { status: "finished" }).then(() => router.refresh()) },
+          action: {
+            label: "Finished",
+            onClick: () =>
+              api<{ progress: ProgressResult | null }>(`/api/library/${id}`, "PATCH", { status: "finished" })
+                .then((res) => {
+                  track("book_finished");
+                  setFinished({ progress: res.progress });
+                  router.refresh();
+                })
+                .catch((e: Error) => toast.error(e.message)),
+          },
         });
       }
     } catch (e) {
@@ -256,6 +275,7 @@ export function ProgressCard({
         pageCount={pageCount}
         label={copy.log}
       />
+      <FinishMoment userBookId={id} open={!!finished} progress={finished?.progress} onClose={() => setFinished(null)} />
     </>
   );
 }
@@ -285,6 +305,7 @@ function LogSheet({
     setBusy(true);
     try {
       const r = await api<{ streak: number; firstToday: boolean }>("/api/sessions", "POST", { userBookId, minutes, endPage: page });
+      track("session_saved", { minutes, source: "log" });
       toast.success(r.firstToday ? `Logged. ${r.streak}-day streak 🔥` : "Progress logged");
       onClose();
       router.refresh();
@@ -360,10 +381,11 @@ export function NotesPanel({ userBookId, currentPage, notes }: { userBookId: str
     e.preventDefault();
     setBusy(true);
     try {
-      await api("/api/notes", "POST", { userBookId, kind, body: text, page: page === "" ? null : Number(page) });
+      const res = await api<{ progress: ProgressResult | null }>("/api/notes", "POST", { userBookId, kind, body: text, page: page === "" ? null : Number(page) });
       setText("");
       setOpen(false);
       toast.success(kind === "quote" ? "Quote saved" : "Note saved");
+      celebrate(res.progress);
       router.refresh();
     } catch (err) {
       toast.error((err as Error).message);

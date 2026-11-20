@@ -1,11 +1,11 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Shelf } from "@/db/schema";
 import { effectiveTotal } from "./library";
 import type { Reader } from "./user";
-import { addDays, currentStreak, dayKey, longestStreak, pagesPerDay, predictFinish, weekOf } from "./stats";
+import { addDays, currentStreak, dayKey, isRestDay, longestStreak, missedDaysBeforeToday, pagesPerDay, predictFinish, weekOf, type DayKey } from "./stats";
 
-const { books, userBooks, readingSessions, notes, collections, collectionBooks, loans } = schema;
+const { books, userBooks, readingSessions, notes, collections, collectionBooks, loans, users, streakFreezeDays } = schema;
 
 export type LibraryItem = Awaited<ReturnType<typeof getLibrary>>[number];
 
@@ -18,6 +18,8 @@ const itemFields = {
   owned: userBooks.owned,
   location: userBooks.location,
   shareToken: userBooks.shareToken,
+  targetDate: userBooks.targetDate,
+  review: userBooks.review,
   rating: userBooks.rating,
   startedAt: userBooks.startedAt,
   finishedAt: userBooks.finishedAt,
@@ -106,6 +108,44 @@ export async function getDaily(userId: string, timeZone: string, userBookId?: st
 }
 
 
+export const MAX_FREEZES = 2;
+
+const daysBetween = (from: DayKey, to: DayKey) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 864e5);
+
+/**
+ * Rest days + spent freezes as a streak "bridge". If the reader missed days since their last
+ * reading day and has enough freezes banked, spend them now (idempotent and race-safe).
+ */
+export async function streakContext(user: Pick<Reader, "id" | "restDays" | "streakFreezes">, days: Set<DayKey>, today: DayKey) {
+  const rows = await db.select({ day: streakFreezeDays.day }).from(streakFreezeDays).where(eq(streakFreezeDays.userId, user.id));
+  const frozen = new Set(rows.map((r) => r.day));
+  const bridge = (d: DayKey) => isRestDay(user.restDays, d) || frozen.has(d);
+  let freezes = user.streakFreezes;
+  let usedNow: DayKey[] = [];
+
+  const gap = missedDaysBeforeToday(days, today, bridge);
+  if (gap.length > 0 && gap.length <= freezes) {
+    usedNow = await db.transaction(async (tx) => {
+      const inserted = await tx
+        .insert(streakFreezeDays)
+        .values(gap.map((day) => ({ userId: user.id, day })))
+        .onConflictDoNothing()
+        .returning({ day: streakFreezeDays.day });
+      if (!inserted.length) return [];
+      const ok = await tx
+        .update(users)
+        .set({ streakFreezes: sql`${users.streakFreezes} - ${inserted.length}` })
+        .where(and(eq(users.id, user.id), gte(users.streakFreezes, inserted.length)))
+        .returning({ id: users.id });
+      if (!ok.length) tx.rollback();
+      return inserted.map((r) => r.day);
+    }).catch(() => []);
+    for (const d of usedNow) frozen.add(d);
+    freezes -= usedNow.length;
+  }
+  return { bridge, frozen, freezes, usedNow };
+}
+
 export async function getOverview(user: Reader) {
   const now = new Date();
   const today = dayKey(now, user.timeZone);
@@ -128,8 +168,9 @@ export async function getOverview(user: Reader) {
 
   const byDay = new Map(daily.map((d) => [d.day, d]));
   const days = new Set(daily.filter((d) => d.minutes > 0).map((d) => d.day));
-  const streak = currentStreak(days, today);
-  const longest = longestStreak(days);
+  const ctx = await streakContext(user, days, today);
+  const streak = currentStreak(days, today, ctx.bridge);
+  const longest = longestStreak(days, ctx.bridge);
   const todayMinutes = byDay.get(today)?.minutes ?? 0;
 
   const yearDays = daily.filter((d) => d.day.startsWith(year));
@@ -153,15 +194,54 @@ export async function getOverview(user: Reader) {
     return { start, pages };
   });
 
+  // Daily plan: for each book in progress, how much to read today to land on its finish-by date.
+  const daysLeftInYear = daysInYear - dayOfYear + 1;
+  const booksToGo = Math.max(user.yearlyBookGoal - finishedThisYear, 1);
+  const plan = await Promise.all(
+    reading.slice(0, 6).map(async (b) => {
+      if (!b.progressTotal) return null;
+      const bookDaily = await getDaily(user.id, user.timeZone, b.id);
+      const doneToday = bookDaily.find((d) => d.day === today)?.pages ?? 0;
+      const left = Math.max(b.progressTotal - b.currentPage, 0);
+      const leftAtStartOfDay = left + doneToday;
+      const pace = pagesPerDay(bookDaily, today);
+      const suggested =
+        predictFinish(left, pace, today) ?? addDays(today, Math.max(1, Math.ceil(daysLeftInYear / booksToGo)) - 1);
+      const daysRemaining = b.targetDate ? daysBetween(today, b.targetDate) + 1 : null;
+      const needToday =
+        daysRemaining === null ? null : daysRemaining <= 0 ? leftAtStartOfDay : Math.ceil(leftAtStartOfDay / daysRemaining);
+      return {
+        id: b.id,
+        title: b.title,
+        format: b.format,
+        targetDate: b.targetDate,
+        suggestedDate: suggested,
+        overdue: daysRemaining !== null && daysRemaining <= 0 && left > 0,
+        needToday,
+        doneToday,
+        left,
+      };
+    }),
+  );
+
   return {
     today,
     year: Number(year),
+    plan: Object.fromEntries(plan.filter((p) => p !== null).map((p) => [p.id, p])),
     goals: { daily: user.dailyMinutesGoal, yearly: user.yearlyBookGoal },
     todayMinutes,
     streak,
     readToday: days.has(today),
     longest,
-    week: weekOf(today).map((d) => ({ day: d, minutes: byDay.get(d)?.minutes ?? 0 })),
+    week: weekOf(today).map((d) => ({
+      day: d,
+      minutes: byDay.get(d)?.minutes ?? 0,
+      rest: isRestDay(user.restDays, d),
+      frozen: ctx.frozen.has(d),
+    })),
+    freezes: ctx.freezes,
+    maxFreezes: MAX_FREEZES,
+    freezeUsedNow: ctx.usedNow,
     reading,
     finishedThisYear,
     yearMinutes,

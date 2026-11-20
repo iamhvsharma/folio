@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { Flame } from "lucide-react";
+import { Award, ChevronRight, Flame, Sparkles } from "lucide-react";
 import { PageSkeleton } from "@/components/skeleton";
+import { BUCKET_LABEL, getInsights } from "@/lib/insights";
 import { getOverview } from "@/lib/queries";
-import { formatDay, heatLevel } from "@/lib/stats";
+import { formatDay, formatMinutes, heatLevel } from "@/lib/stats";
 import { getUser } from "@/lib/user";
 
 export const metadata: Metadata = { title: "Stats" };
@@ -19,7 +21,8 @@ export default function StatsPage() {
 const n = (v: number) => v.toLocaleString("en-US");
 
 async function Stats() {
-  const o = await getOverview(await getUser());
+  const user = await getUser();
+  const [o, insights] = await Promise.all([getOverview(user), getInsights(user)]);
   const expected = (o.goals.yearly * o.dayOfYear) / o.daysInYear;
   const pct = Math.min(100, (o.finishedThisYear / o.goals.yearly) * 100);
   const evenPct = Math.min(100, (o.dayOfYear / o.daysInYear) * 100);
@@ -45,6 +48,30 @@ async function Stats() {
   return (
     <div className="rise">
       <h1 className="font-serif text-[30px] tracking-tight md:text-[36px]">Your reading in {o.year}</h1>
+
+      {o.yearMinutes + o.finishedThisYear > 0 && (
+        <Link href="/wrapped" className="card mt-5 flex items-center gap-4 p-4 transition-colors hover:bg-secondary/30 md:p-5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+            <Sparkles className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-serif text-[19px] leading-tight">Your {o.year} in review</span>
+            <span className="block text-[13px] text-muted-foreground">Your year as a story, with cards you can share.</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+        </Link>
+      )}
+
+      <Link href="/achievements" className={`card flex ${o.yearMinutes + o.finishedThisYear > 0 ? "mt-3" : "mt-5"} items-center gap-4 p-4 transition-colors hover:bg-secondary/30 md:p-5`}>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+          <Award className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-[19px] leading-tight">Achievements</span>
+          <span className="block text-[13px] text-muted-foreground">Your level, badges and this week&apos;s quests.</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+      </Link>
 
       <div className="mt-7 grid gap-4 xl:grid-cols-3">
         <div className="card p-5 md:p-6">
@@ -183,6 +210,69 @@ async function Stats() {
           })}
         </div>
       </div>
+
+      {insights && <Insights data={insights} />}
+    </div>
+  );
+}
+
+type InsightsData = NonNullable<Awaited<ReturnType<typeof getInsights>>>;
+
+function Insights({ data: d }: { data: InsightsData }) {
+  const bucketMax = Math.max(1, ...Object.values(d.byBucket));
+  const formatTotal = Math.max(1, d.byFormat.paper + d.byFormat.ebook + d.byFormat.audio);
+  const formats = (["paper", "ebook", "audio"] as const)
+    .map((f) => ({ f, label: { paper: "Print", ebook: "E-book", audio: "Audio" }[f], pct: Math.round((d.byFormat[f] / formatTotal) * 100) }))
+    .filter((x) => x.pct > 0);
+  const { weekdayPerDay, weekendPerDay } = d.weekdayVsWeekend;
+  const paceNote =
+    d.pace.change === null
+      ? "Last 4 weeks"
+      : d.pace.change === 0
+        ? "Same as the 4 weeks before"
+        : `${d.pace.change > 0 ? "Up" : "Down"} ${Math.abs(d.pace.change)}% on the 4 weeks before`;
+
+  return (
+    <div className="card mt-4 p-5 md:p-6">
+      <h2 className="font-serif text-[21px] tracking-tight">Insights</h2>
+      <p className="text-[13px] text-muted-foreground tabular">From all {n(d.sessions)} sessions, {formatMinutes(d.totalMinutes)} in total</p>
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <div>
+          <p className="label">Best time to read</p>
+          <p className="mt-2 font-serif text-[28px] leading-none">{BUCKET_LABEL[d.bestTime]}</p>
+          <ul className="mt-4 grid gap-2">
+            {(Object.keys(d.byBucket) as (keyof typeof d.byBucket)[]).map((b) => (
+              <li key={b} className="grid grid-cols-[72px_1fr_auto] items-center gap-3 text-[12.5px]">
+                <span className="text-muted-foreground">{BUCKET_LABEL[b]}</span>
+                <span className="bar h-2">
+                  <span style={{ width: `${(d.byBucket[b] / bucketMax) * 100}%` }} />
+                </span>
+                <span className="whitespace-nowrap text-right text-muted-foreground tabular">{formatMinutes(d.byBucket[b])}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+          <Fact label="Average session" value={formatMinutes(d.avgSession)} note={`Longest: ${formatMinutes(d.longestSession.minutes)}, ${formatDay(d.longestSession.day, { month: "short", day: "numeric" })}`} />
+          <Fact label="Pace" value={d.pace.recent ? `${n(d.pace.recent)} pages/hr` : "–"} note={d.pace.recent ? paceNote : "Needs 10+ min of print or e-book reading in the last 4 weeks"} />
+          <Fact
+            label="Weekdays vs weekends"
+            value={`${Math.round(weekdayPerDay)} · ${Math.round(weekendPerDay)}`}
+            note={weekendPerDay > weekdayPerDay * 1.2 ? "Minutes a day. Weekends are your reading time." : weekdayPerDay > weekendPerDay * 1.2 ? "Minutes a day. You read more on weekdays." : "Minutes a day. Pretty even all week."}
+          />
+          <Fact label="Format mix" value={formats.map((x) => `${x.pct}%`).join(" · ") || "–"} note={formats.map((x) => x.label).join(" · ")} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Fact({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div>
+      <p className="label">{label}</p>
+      <p className="mt-1.5 font-serif text-[22px] leading-tight tabular">{value}</p>
+      <p className="mt-1 text-[12px] text-muted-foreground">{note}</p>
     </div>
   );
 }

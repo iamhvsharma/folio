@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, currentStreak, dayKey, heatLevel, longestStreak, pagesPerDay, predictFinish, weekOf } from "./stats";
+import { addDays, currentStreak, dayKey, heatLevel, isRestDay, longestStreak, missedDaysBeforeToday, pagesPerDay, predictFinish, weekOf } from "./stats";
 
 describe("currentStreak", () => {
   const today = "2026-11-20";
@@ -59,4 +59,32 @@ describe("pagesPerDay", () => {
     expect(pagesPerDay([{ day: "2026-01-01", pages: 999 }, { day: "2026-11-20", pages: 28 }], "2026-11-20")).toBe(2);
   });
   it("is 0 without sessions", () => expect(pagesPerDay([], "2026-11-20")).toBe(0));
+});
+
+describe("rest days and freezes", () => {
+  // 2026-11-16 is a Monday; weekend rest mask = Sat(32) | Sun(64)
+  const weekend = (d: string) => isRestDay(96, d);
+  it("rest days bridge but don't count", () => {
+    const days = new Set(["2026-11-13", "2026-11-16"]); // Fri, Mon
+    expect(currentStreak(days, "2026-11-16", weekend)).toBe(2);
+    expect(currentStreak(days, "2026-11-16")).toBe(1);
+  });
+  it("frozen days bridge a gap", () => {
+    const frozen = new Set(["2026-11-18"]);
+    const days = new Set(["2026-11-17", "2026-11-19"]);
+    expect(currentStreak(days, "2026-11-19", (d) => frozen.has(d))).toBe(2);
+  });
+  it("finds the gap a freeze must cover", () => {
+    const days = new Set(["2026-11-17"]);
+    expect(missedDaysBeforeToday(days, "2026-11-19")).toEqual(["2026-11-18"]);
+    expect(missedDaysBeforeToday(new Set(["2026-11-18"]), "2026-11-19")).toEqual([]);
+    expect(missedDaysBeforeToday(new Set(["2026-11-13"]), "2026-11-16", weekend)).toEqual([]);
+  });
+  it("longest streak honours bridges", () => {
+    expect(longestStreak(["2026-11-13", "2026-11-16", "2026-11-17"], weekend).length).toBe(3);
+    expect(longestStreak(["2026-11-13", "2026-11-16", "2026-11-17"]).length).toBe(2);
+  });
+  it("an all-rest mask can't loop forever", () => {
+    expect(currentStreak(new Set(["2026-11-19"]), "2026-11-19", () => true)).toBe(1);
+  });
 });

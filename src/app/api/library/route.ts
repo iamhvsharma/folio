@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { body, route, shelfSchema } from "@/lib/api";
+import { recordStartedByUserBook, shelfForKey } from "@/lib/friends";
 import { addBookToLibrary, catalogKeySchema, coverUrlSchema, formatSchema } from "@/lib/library";
 import { getLibrary } from "@/lib/queries";
 import { getUser } from "@/lib/user";
@@ -26,6 +27,8 @@ const AddBook = z.object({
 export const POST = route(async (req: Request) => {
   const user = await getUser();
   const input = await body(req, AddBook);
+  const prior = input.status === "reading" ? await shelfForKey(user.id, input.olKey) : null;
   const id = await addBookToLibrary(user.id, input);
+  if (input.status === "reading" && prior !== "reading") await recordStartedByUserBook(user.id, id);
   return NextResponse.json({ id }, { status: 201 });
 });

@@ -8,6 +8,8 @@ import { authClient } from "@/lib/auth-client";
 export function SignInForm({ googleEnabled, devEmail }: { googleEnabled: boolean; devEmail: boolean }) {
   const params = useSearchParams();
   const linkError = params.get("error");
+  // Only same-origin paths, so ?next= can't bounce to another site.
+  const next = /^\/(?![/\\])/.test(params.get("next") ?? "") ? params.get("next")! : "/";
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(
@@ -18,7 +20,7 @@ export function SignInForm({ googleEnabled, devEmail }: { googleEnabled: boolean
     e.preventDefault();
     setState("sending");
     setError(null);
-    const { error } = await authClient.signIn.magicLink({ email, callbackURL: "/", errorCallbackURL: "/sign-in" });
+    const { error } = await authClient.signIn.magicLink({ email, callbackURL: next, errorCallbackURL: `/sign-in?next=${encodeURIComponent(next)}` });
     if (error) {
       setError(error.message ?? "Couldn't send the link. Try again.");
       setState("idle");
@@ -50,7 +52,7 @@ export function SignInForm({ googleEnabled, devEmail }: { googleEnabled: boolean
           <button
             type="button"
             className="btn btn-outline h-11 w-full"
-            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/" })}
+            onClick={() => authClient.signIn.social({ provider: "google", callbackURL: next })}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.7 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z" />

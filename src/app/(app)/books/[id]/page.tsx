@@ -103,6 +103,9 @@ async function Book({ params, searchParams }: Pick<PageProps<"/books/[id]">, "pa
             collections={allCollections.map((c) => ({ id: c.id, name: c.name }))}
             memberOf={detail.collectionIds}
             locations={locations}
+            targetDate={b.targetDate}
+            status={b.status}
+            today={dayKey(new Date(), user.timeZone)}
           />
           </div>
         </div>

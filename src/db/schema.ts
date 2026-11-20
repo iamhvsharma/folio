@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   index,
   primaryKey,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
@@ -20,6 +21,7 @@ export const shelf = pgEnum("shelf", ["want", "reading", "finished"]);
 export const noteKind = pgEnum("note_kind", ["note", "quote"]);
 export const bookFormat = pgEnum("book_format", ["paper", "ebook", "audio"]);
 export const loanDirection = pgEnum("loan_direction", ["lent", "borrowed"]);
+export const challengeKind = pgEnum("challenge_kind", ["minutes", "pages", "books", "book"]);
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -36,6 +38,18 @@ export const users = pgTable("users", {
   reminderTime: text("reminder_time").notNull().default("20:00"),
   reminderTimeZone: text("reminder_time_zone").notNull().default("UTC"),
   lastReminderOn: date("last_reminder_on"),
+  // Habit engine: rest days (bitmask Mon=1 … Sun=64) don't break a streak; freezes bridge a missed day.
+  restDays: integer("rest_days").notNull().default(0),
+  streakFreezes: integer("streak_freezes").notNull().default(0),
+  onboardedAt: ts("onboarded_at"),
+  // Public profile (/u/handle). Only shown when isPublic.
+  handle: text("handle").unique(),
+  displayName: text("display_name"),
+  bio: text("bio"),
+  isPublic: boolean("is_public").notNull().default(false),
+  // Personal invite link (/invite/<code>); accepting it makes inviter and invitee follow each other.
+  inviteCode: text("invite_code").unique(),
+  invitedBy: uuid("invited_by"),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
@@ -75,6 +89,8 @@ export const userBooks = pgTable(
     location: text("location"),
     rating: smallint("rating"),
     shareToken: text("share_token").unique(),
+    targetDate: date("target_date"), // "finish by" date for the daily plan
+    review: text("review"),
     startedAt: ts("started_at"),
     finishedAt: ts("finished_at"),
     createdAt: ts("created_at").notNull().defaultNow(),
@@ -175,3 +191,181 @@ export type Shelf = (typeof shelf.enumValues)[number];
 export type NoteKind = (typeof noteKind.enumValues)[number];
 export type BookFormat = (typeof bookFormat.enumValues)[number];
 export type LoanDirection = (typeof loanDirection.enumValues)[number];
+
+/** Days a streak freeze was spent on (one row per bridged day). */
+export const streakFreezeDays = pgTable(
+  "streak_freeze_days",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+/** Web Push subscriptions (one per browser/device). */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
+/**
+ * Buddy reads and challenges. kind: minutes/pages/books = reach `target` between the dates;
+ * book = everyone reads `bookId` (progress = percent through it).
+ */
+export const challenges = pgTable("challenges", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: uuid("owner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: challengeKind("kind").notNull(),
+  target: integer("target"),
+  bookId: uuid("book_id").references(() => books.id),
+  startsOn: date("starts_on").notNull(),
+  endsOn: date("ends_on").notNull(),
+  inviteToken: text("invite_token").notNull().unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const challengeMembers = pgTable(
+  "challenge_members",
+  {
+    challengeId: uuid("challenge_id")
+      .notNull()
+      .references(() => challenges.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    joinedAt: ts("joined_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.challengeId, t.userId] }), index("challenge_members_user_idx").on(t.userId)],
+);
+
+export type ChallengeKind = (typeof challengeKind.enumValues)[number];
+
+// ─── Gamification ────────────────────────────────────────────────────────────
+
+/** Badges a reader has unlocked. `badgeId` is a key from src/lib/achievements.ts. */
+export const userAchievements = pgTable(
+  "user_achievements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    badgeId: text("badge_id").notNull(),
+    unlockedAt: ts("unlocked_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
+);
+
+/** Weekly quests a reader completed. `week` is the ISO week of the reader's local Monday, e.g. "2026-W47". */
+export const questCompletions = pgTable(
+  "quest_completions",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    week: text("week").notNull(),
+    questId: text("quest_id").notNull(),
+    completedAt: ts("completed_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.week, t.questId] })],
+);
+
+// ─── Social ──────────────────────────────────────────────────────────────────
+
+/** One-way follow (no approval). Only readers with a public profile can be followed. */
+export const follows = pgTable(
+  "follows",
+  {
+    followerId: uuid("follower_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    followeeId: uuid("followee_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.followerId, t.followeeId] }), index("follows_followee_idx").on(t.followeeId)],
+);
+
+export const activityKind = pgEnum("activity_kind", ["started", "finished", "badge", "streak", "quest"]);
+
+/**
+ * Feed events. Always recorded; only shown to others while the author's profile is public.
+ * data: started/finished → { rating? }, badge → { badgeId }, streak → { days }, quest → { questId }.
+ */
+export const activities = pgTable(
+  "activities",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: activityKind("kind").notNull(),
+    bookId: uuid("book_id").references(() => books.id, { onDelete: "cascade" }),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("activities_user_created_idx").on(t.userId, t.createdAt)],
+);
+
+/** One reaction per reader per activity; reacting again changes the emoji. */
+export const reactions = pgTable(
+  "reactions",
+  {
+    activityId: uuid("activity_id")
+      .notNull()
+      .references(() => activities.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    emoji: text("emoji").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.activityId, t.userId] })],
+);
+
+/** "Go read!" nudges between friends; at most one per sender → recipient per day (sender's local day). */
+export const nudges = pgTable(
+  "nudges",
+  {
+    fromId: uuid("from_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toId: uuid("to_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.fromId, t.toId, t.day] }), index("nudges_to_idx").on(t.toId, t.createdAt)],
+);
+
+export type ActivityKind = (typeof activityKind.enumValues)[number];
+
+/** In-app beta feedback ("What's working, what's not?"). Read on /admin. */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    message: text("message").notNull(),
+    page: text("page"),
+    mood: smallint("mood"), // 1 = 😕, 2 = 😐, 3 = 🙂
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("feedback_created_idx").on(t.createdAt)],
+);

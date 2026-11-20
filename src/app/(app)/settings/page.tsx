@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Download, Upload } from "lucide-react";
+import { Download, MessageSquare, Upload } from "lucide-react";
+import { FeedbackButton } from "@/components/feedback";
 import { AccentPicker, ThemePicker } from "@/components/theme";
 import { getUser } from "@/lib/user";
 import { AccountSection } from "./account-section";
 import { GoalsForm } from "./goals-form";
+import { ProfileSettings } from "./profile-section";
+import { PushSettings } from "./push-settings";
+import { RestDaysForm } from "./rest-days";
 import { RemindersForm } from "./reminders-form";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -30,11 +34,22 @@ export default function SettingsPage() {
         </Suspense>
       </section>
       <section className="card mt-4 p-5 md:p-6">
+        <h2 className="font-serif text-[21px] tracking-tight">Streak protection</h2>
+        <p className="mt-1 text-[13.5px] text-muted-foreground">Rest days never break your streak, and every 7-day run earns a freeze that covers a missed day.</p>
+        <Suspense fallback={<Loading h="h-24" />}>
+          <RestDays />
+        </Suspense>
+      </section>
+      <Suspense fallback={null}>
+        <ProfileSettings />
+      </Suspense>
+      <section className="card mt-4 p-5 md:p-6">
         <h2 className="font-serif text-[21px] tracking-tight">Reading reminders</h2>
         <p className="mt-1 text-[13.5px] text-muted-foreground">A nudge on the days you choose, only if you haven&apos;t read yet that day.</p>
         <Suspense fallback={<Loading h="h-32" />}>
           <Reminders />
         </Suspense>
+        <PushSettings />
       </section>
       <section className="card mt-4 p-5 md:p-6">
         <h2 className="font-serif text-[21px] tracking-tight">Appearance</h2>
@@ -57,6 +72,14 @@ export default function SettingsPage() {
           </a>
         </div>
       </section>
+      <section className="card mt-4 p-5 md:p-6 lg:hidden">
+        <h2 className="font-serif text-[21px] tracking-tight">Feedback</h2>
+        <p className="mt-1 text-[13.5px] text-muted-foreground">Ideas, bugs, anything. It goes straight to the people building Folio.</p>
+        <FeedbackButton className="btn btn-secondary mt-4">
+          <MessageSquare className="h-4 w-4" />
+          Send feedback
+        </FeedbackButton>
+      </section>
     </div>
   );
 }
@@ -74,4 +97,9 @@ async function Goals() {
 async function Reminders() {
   const user = await getUser();
   return <RemindersForm days={user.reminderDays} time={user.reminderTime} email={user.account?.email ?? null} />;
+}
+
+async function RestDays() {
+  const user = await getUser();
+  return <RestDaysForm restDays={user.restDays} />;
 }

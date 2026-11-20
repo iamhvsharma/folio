@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { body, route, shelfSchema } from "@/lib/api";
+import { recordStartedByUserBook } from "@/lib/friends";
 import { addBookToLibrary, formatSchema } from "@/lib/library";
 import { getUser } from "@/lib/user";
 
@@ -37,5 +38,6 @@ export const POST = route(async (req: Request) => {
     total: input.format === "audio" ? input.minutes! : null,
     status: input.status,
   });
+  if (input.status === "reading") await recordStartedByUserBook(user.id, id);
   return NextResponse.json({ id }, { status: 201 });
 });

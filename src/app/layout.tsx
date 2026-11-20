@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Newsreader } from "next/font/google";
 import { Toaster } from "sonner";
 import { InlineScript } from "@/components/inline-script";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { TimeZoneSync } from "@/components/theme";
 import "./globals.css";
 
@@ -16,6 +17,8 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: { default: "Folio — read more, every day", template: "%s · Folio" },
   description: "A calm reading tracker: daily goals, streaks, focus sessions and a finish-date for every book.",
+  applicationName: "Folio",
+  appleWebApp: { capable: true, title: "Folio", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {children}
         <TimeZoneSync />
+        <ServiceWorkerRegister />
         <Toaster
           position="bottom-center"
           toastOptions={{

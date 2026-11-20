@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { recordActivity } from "@/lib/activity";
 import { body, route } from "@/lib/api";
 import { effectiveTotal, findOwnedBook } from "@/lib/library";
-import { getDaily } from "@/lib/queries";
+import { isStreakMilestone } from "@/lib/friends-math";
+import { recordShelfActivity } from "@/lib/friends";
+import { tryCheckProgress } from "@/lib/progress";
+import { getDaily, MAX_FREEZES, streakContext } from "@/lib/queries";
 import { shelfTransition } from "@/lib/shelf";
 import { currentStreak, dayKey } from "@/lib/stats";
 import { getUser } from "@/lib/user";
@@ -50,12 +54,27 @@ export const POST = route(async (req: Request) => {
       .where(eq(schema.userBooks.id, ub.id));
   });
 
-  const days = new Set(before.map((d) => d.day));
+  const days = new Set(before.filter((d) => d.minutes > 0).map((d) => d.day));
   days.add(today);
+  const ctx = await streakContext(user, days, today);
+  const streak = currentStreak(days, today, ctx.bridge);
+  // Every full week of streak earns a freeze (banked up to MAX_FREEZES), once per day.
+  const earnedFreeze = minutesBefore === 0 && streak > 0 && streak % 7 === 0 && ctx.freezes < MAX_FREEZES;
+  if (earnedFreeze) {
+    await db
+      .update(schema.users)
+      .set({ streakFreezes: sql`least(${schema.users.streakFreezes} + 1, ${MAX_FREEZES})` })
+      .where(eq(schema.users.id, user.id));
+  }
+  if (ub.status !== "reading") await recordShelfActivity(user.id, ub.bookId, "reading");
+  if (minutesBefore === 0 && isStreakMilestone(streak)) await recordActivity(user.id, "streak", { data: { days: streak } });
   const todayMinutes = minutesBefore + input.minutes;
+  const progress = await tryCheckProgress(user, input.minutes);
   return NextResponse.json(
     {
-      streak: currentStreak(days, today),
+      ...progress,
+      streak,
+      earnedFreeze,
       firstToday: minutesBefore === 0,
       todayMinutes,
       goalMetNow: minutesBefore < user.dailyMinutesGoal && todayMinutes >= user.dailyMinutesGoal,

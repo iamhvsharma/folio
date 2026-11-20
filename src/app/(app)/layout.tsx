@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Flame, UserRound } from "lucide-react";
+import { CommandPalette } from "@/components/command-palette";
+import { FeedbackDialog } from "@/components/feedback";
+import { Identify } from "@/components/identify";
 import { Sidebar, TabBar } from "@/components/nav";
 import { getOverview } from "@/lib/queries";
 import { getUser } from "@/lib/user";
@@ -22,6 +25,10 @@ async function SidebarStreak() {
       </div>
     </div>
   );
+}
+
+async function IdentifyReader() {
+  return <Identify readerId={(await getUser()).id} />;
 }
 
 async function AccountChip() {
@@ -76,6 +83,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <TabBar />
       </nav>
+      <FeedbackDialog />
+      <Suspense fallback={null}>
+        <CommandPalette />
+      </Suspense>
+      {process.env.NEXT_PUBLIC_POSTHOG_KEY && (
+        <Suspense fallback={null}>
+          <IdentifyReader />
+        </Suspense>
+      )}
     </div>
   );
 }

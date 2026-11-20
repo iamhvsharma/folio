@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { XP } from "@/lib/achievements";
 import { body, HttpError, route } from "@/lib/api";
+import { tryCheckProgress } from "@/lib/progress";
 import { getUser } from "@/lib/user";
 
 const NewNote = z.object({
@@ -25,5 +27,6 @@ export const POST = route(async (req: Request) => {
     .insert(schema.notes)
     .values({ userBookId: input.userBookId, kind: input.kind, body: input.body, page: input.page ?? null })
     .returning();
-  return NextResponse.json({ note }, { status: 201 });
+  const progress = await tryCheckProgress(user, XP.note);
+  return NextResponse.json({ note, progress }, { status: 201 });
 });

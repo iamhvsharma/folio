@@ -68,9 +68,17 @@ export async function mergeAnonymous(anonId: string, accountId: string) {
     if (n === 0) {
       await tx
         .update(schema.users)
-        .set({ yearlyBookGoal: anon.yearlyBookGoal, dailyMinutesGoal: anon.dailyMinutesGoal })
+        .set({ yearlyBookGoal: anon.yearlyBookGoal, dailyMinutesGoal: anon.dailyMinutesGoal, restDays: anon.restDays })
         .where(eq(schema.users.id, accountId));
     }
+    // Keep the onboarded flag and any banked freezes (capped at 2) when the guest joins an account.
+    await tx
+      .update(schema.users)
+      .set({
+        onboardedAt: sql`coalesce(${schema.users.onboardedAt}, ${anon.onboardedAt})`,
+        streakFreezes: sql`least(${schema.users.streakFreezes} + ${anon.streakFreezes}, 2)`,
+      })
+      .where(eq(schema.users.id, accountId));
 
     // Same book on both sides: fold the anonymous copy into the account's copy.
     await tx.execute(sql`
@@ -105,6 +113,17 @@ export async function mergeAnonymous(anonId: string, accountId: string) {
     await tx.update(schema.collections).set({ userId: accountId }).where(eq(schema.collections.userId, anonId));
     await tx.update(schema.loans).set({ userId: accountId }).where(eq(schema.loans.userId, anonId));
     await tx.update(schema.books).set({ createdBy: accountId }).where(eq(schema.books.createdBy, anonId));
+    await tx.update(schema.challenges).set({ ownerId: accountId }).where(eq(schema.challenges.ownerId, anonId));
+    await tx.execute(sql`insert into challenge_members (challenge_id, user_id, joined_at)
+      select challenge_id, ${accountId}, joined_at from challenge_members where user_id = ${anonId} on conflict do nothing`);
+    await tx.execute(sql`insert into streak_freeze_days (user_id, day)
+      select ${accountId}, day from streak_freeze_days where user_id = ${anonId} on conflict do nothing`);
+    await tx.update(schema.pushSubscriptions).set({ userId: accountId }).where(eq(schema.pushSubscriptions.userId, anonId));
+    await tx.execute(sql`insert into user_achievements (user_id, badge_id, unlocked_at)
+      select ${accountId}, badge_id, unlocked_at from user_achievements where user_id = ${anonId} on conflict do nothing`);
+    await tx.execute(sql`insert into quest_completions (user_id, week, quest_id, completed_at)
+      select ${accountId}, week, quest_id, completed_at from quest_completions where user_id = ${anonId} on conflict do nothing`);
+    await tx.update(schema.activities).set({ userId: accountId }).where(eq(schema.activities.userId, anonId));
     await tx.delete(schema.users).where(eq(schema.users.id, anonId));
   });
 }

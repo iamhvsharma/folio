@@ -23,6 +23,8 @@ const Patch = z
     reminderDays: z.number().int().min(0).max(127).optional(),
     reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a valid time").optional(),
     reminderTimeZone: z.string().refine(isTimeZone, "Unknown timezone").optional(),
+    restDays: z.number().int().min(0).max(126, "Keep at least one reading day").optional(),
+    onboarded: z.literal(true).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
 
@@ -30,6 +32,11 @@ export const PATCH = route(async (req: Request) => {
   const user = await getUser();
   const input = await body(req, Patch);
   if (input.reminderDays && !user.account) throw new HttpError(403, "Sign in to turn on email reminders");
-  const [updated] = await db.update(schema.users).set(input).where(eq(schema.users.id, user.id)).returning();
+  const { onboarded, ...fields } = input;
+  const [updated] = await db
+    .update(schema.users)
+    .set({ ...fields, ...(onboarded ? { onboardedAt: user.onboardedAt ?? new Date() } : {}) })
+    .where(eq(schema.users.id, user.id))
+    .returning();
   return NextResponse.json({ user: updated });
 });

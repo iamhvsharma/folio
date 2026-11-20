@@ -6,6 +6,7 @@ import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Cover } from "@/components/cover";
 import { Sheet } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { api } from "@/lib/client";
 import { SHELF_LABEL } from "@/lib/shelf";
 import type { BookFormat, Shelf } from "@/db/schema";
@@ -72,6 +73,7 @@ export function ManualAddSheet({ open, onClose, initialTitle = "" }: { open: boo
         status: shelf,
         coverUrl: cover,
       });
+      track("book_added", { status: shelf, source: "manual" });
       toast.success(`Added to ${SHELF_LABEL[shelf]}`, { description: title });
       onClose();
       router.push(`/books/${id}`);
